@@ -1,0 +1,13 @@
+{
+  "appId": "com.zaryad.app",
+  "appName": "Заряд",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#060913"
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "iconColor": "#5CE1FF"
+    }
+  }
+}
