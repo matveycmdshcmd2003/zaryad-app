@@ -53,16 +53,10 @@ jobs:
 
       - name: Apply custom Liquid Glass Android launcher icon
         run: |
+          python3 -m pip install -q --break-system-packages Pillow || python3 -m pip install -q Pillow
           python3 - <<'PY'
-          import pathlib, struct, zlib
-          from urllib import request
-
-          try:
-              from PIL import Image, ImageDraw
-          except ImportError:
-              import subprocess, sys
-              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "Pillow"])
-              from PIL import Image, ImageDraw
+          import pathlib
+          from PIL import Image, ImageDraw
 
           full = Image.open("pwa/icons/icon-512.png").convert("RGBA")
           maskable = Image.open("pwa/icons/icon-maskable-512.png").convert("RGBA")
