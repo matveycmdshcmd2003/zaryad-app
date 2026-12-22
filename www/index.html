@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#07080B">
+  <meta name="theme-color" content="#060D1C">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -12,35 +12,94 @@
   <meta name="application-name" content="Заряд">
   <title>Заряд</title>
   <style>
-    :root {
-      --bg: #07080B;
-      --bg-elevated: rgba(18, 20, 26, 0.94);
-      --glass-bg: rgba(20, 22, 28, 0.90);
-      --glass-strong-bg: rgba(22, 24, 31, 0.96);
-      --glass-chip-bg: rgba(255, 255, 255, 0.065);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --glass-border-strong: rgba(255, 255, 255, 0.17);
-      --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), inset 0 -0.5px 0 rgba(255, 255, 255, 0.04);
-      --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.46);
-      --glass-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.30);
+    :root,
+    [data-theme="ocean"] {
+      color-scheme: dark;
+      --bg: #060D1C;
+      --bg-elevated: rgba(11, 21, 42, 0.94);
+      --ambient-bg:
+        radial-gradient(ellipse 120% 48% at 50% -14%, rgba(56, 189, 248, 0.24), transparent 70%),
+        radial-gradient(ellipse 80% 45% at 88% 22%, rgba(37, 99, 235, 0.16), transparent 68%),
+        #060D1C;
+      --orb-1-bg: radial-gradient(circle, rgba(56, 189, 248, 0.52) 0%, transparent 72%);
+      --orb-2-bg: radial-gradient(circle, rgba(37, 99, 235, 0.44) 0%, transparent 72%);
+      --orb-3-bg: radial-gradient(circle, rgba(14, 165, 233, 0.36) 0%, transparent 72%);
+      --orb-opacity: 0.42;
+
+      --glass-bg: rgba(13, 25, 48, 0.88);
+      --glass-strong-bg: rgba(11, 22, 43, 0.96);
+      --glass-chip-bg: rgba(148, 210, 255, 0.08);
+      --glass-border: rgba(165, 220, 255, 0.15);
+      --glass-border-strong: rgba(165, 220, 255, 0.22);
+      --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), inset 0 -0.5px 0 rgba(255, 255, 255, 0.05);
+      --glass-shadow: 0 16px 40px rgba(0, 6, 18, 0.48);
+      --glass-shadow-strong: inset 0 0.5px 0 rgba(255, 255, 255, 0.32), 0 22px 54px rgba(0, 6, 18, 0.58);
+      --glass-shadow-sm: 0 6px 18px rgba(0, 6, 18, 0.32);
       --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-      --text: #F5F7FA;
-      --text-secondary: rgba(235, 240, 248, 0.66);
-      --text-muted: rgba(235, 240, 248, 0.42);
+      --surface-subtle: rgba(255, 255, 255, 0.05);
+      --surface-control: rgba(255, 255, 255, 0.08);
+      --surface-hover: rgba(255, 255, 255, 0.13);
+      --surface-selected: rgba(100, 210, 255, 0.14);
+      --line-hairline: rgba(255, 255, 255, 0.09);
+      --line-subtle: rgba(255, 255, 255, 0.13);
+      --line-strong: rgba(255, 255, 255, 0.24);
+      --input-bg: rgba(255, 255, 255, 0.055);
+      --input-hover-bg: rgba(255, 255, 255, 0.10);
+      --header-icon-bg: rgba(148, 210, 255, 0.09);
+      --pill-bg: rgba(255, 255, 255, 0.08);
+      --tabbar-bg: rgba(11, 22, 43, 0.90);
+      --tabbar-glass-bg: rgba(11, 23, 46, 0.72);
+      --tabbar-border: rgba(165, 220, 255, 0.18);
+      --tab-active-bg: rgba(100, 210, 255, 0.18);
+      --tab-active-color: #FFFFFF;
+      --tab-active-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.34);
+      --stage-bg:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(100, 210, 255, 0.12), transparent 68%),
+        rgba(4, 10, 22, 0.56);
+      --rest-bar-bg: rgba(10, 22, 44, 0.92);
+      --rest-bar-glass-bg: rgba(10, 24, 48, 0.78);
+      --ring-track: rgba(255, 255, 255, 0.10);
+      --chart-grid: rgba(255, 255, 255, 0.09);
+      --chart-axis: rgba(203, 218, 245, 0.62);
+      --chart-dot-bg: #060D1C;
+      --overlay-bg: rgba(2, 7, 18, 0.74);
+      --picker-overlay-bg: rgba(2, 6, 16, 0.80);
+      --toast-bg: rgba(10, 22, 44, 0.95);
+      --sheet-handle-bg: rgba(255, 255, 255, 0.30);
+      --body-fill-1: #1E3254;
+      --body-fill-2: #0E1B34;
+      --body-fill-3: #091224;
+      --body-stroke: rgba(165, 243, 252, 0.28);
+      --body-guide: rgba(255, 255, 255, 0.11);
+      --muscle-stroke: rgba(5, 10, 22, 0.78);
+      --muscle-selected-stroke: #FFFFFF;
+      --switch-track: rgba(255, 255, 255, 0.18);
+      --switch-on-bg: rgba(92, 225, 255, 0.48);
 
-      --cyan: #64D2FF;
-      --cyan-soft: rgba(100, 210, 255, 0.13);
-      --cyan-border: rgba(100, 210, 255, 0.28);
-      --emerald: #30D158;
-      --emerald-soft: rgba(48, 209, 88, 0.13);
-      --emerald-border: rgba(48, 209, 88, 0.28);
-      --amber: #FF9F0A;
-      --amber-soft: rgba(255, 159, 10, 0.13);
-      --amber-border: rgba(255, 159, 10, 0.28);
-      --coral: #FF453A;
-      --coral-soft: rgba(255, 69, 58, 0.13);
-      --coral-border: rgba(255, 69, 58, 0.28);
+      --text: #F4F8FF;
+      --text-secondary: rgba(226, 238, 255, 0.70);
+      --text-muted: rgba(203, 222, 248, 0.48);
+      --active-ink: #FFFFFF;
+
+      --btn-primary-bg: linear-gradient(180deg, #7CE4FF 0%, #38BDF8 100%);
+      --btn-primary-hover: linear-gradient(180deg, #9BEBFF 0%, #4AC7FA 100%);
+      --btn-primary-border: rgba(186, 240, 255, 0.85);
+      --btn-primary-color: #041524;
+      --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 6px 18px rgba(56, 189, 248, 0.28);
+
+      --cyan: #5CE1FF;
+      --cyan-soft: rgba(92, 225, 255, 0.14);
+      --cyan-border: rgba(92, 225, 255, 0.34);
+      --emerald: #34D399;
+      --emerald-soft: rgba(52, 211, 153, 0.14);
+      --emerald-border: rgba(52, 211, 153, 0.32);
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.32);
+      --coral: #FB7185;
+      --coral-soft: rgba(251, 113, 133, 0.14);
+      --coral-border: rgba(251, 113, 133, 0.32);
 
       --radius-xl: 26px;
       --radius-lg: 22px;
@@ -59,9 +118,295 @@
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      :root {
+      :root,
+      [data-theme="ocean"] {
+        --glass-bg: rgba(120, 185, 255, 0.068);
+        --glass-strong-bg: rgba(11, 22, 43, 0.80);
+      }
+    }
+
+    [data-theme="emerald"] {
+      color-scheme: dark;
+      --bg: #040F0C;
+      --bg-elevated: rgba(8, 28, 22, 0.94);
+      --ambient-bg:
+        radial-gradient(ellipse 120% 48% at 50% -14%, rgba(52, 211, 153, 0.24), transparent 70%),
+        radial-gradient(ellipse 80% 45% at 15% 30%, rgba(20, 184, 166, 0.15), transparent 68%),
+        #040F0C;
+      --orb-1-bg: radial-gradient(circle, rgba(52, 211, 153, 0.50) 0%, transparent 72%);
+      --orb-2-bg: radial-gradient(circle, rgba(20, 184, 166, 0.42) 0%, transparent 72%);
+      --orb-3-bg: radial-gradient(circle, rgba(16, 185, 129, 0.34) 0%, transparent 72%);
+      --orb-opacity: 0.42;
+
+      --glass-bg: rgba(10, 28, 22, 0.88);
+      --glass-strong-bg: rgba(8, 24, 19, 0.96);
+      --glass-border: rgba(134, 239, 200, 0.16);
+      --glass-border-strong: rgba(134, 239, 200, 0.24);
+      --header-icon-bg: rgba(110, 231, 183, 0.09);
+      --tabbar-bg: rgba(8, 24, 19, 0.90);
+      --tabbar-glass-bg: rgba(8, 26, 20, 0.72);
+      --tabbar-border: rgba(134, 239, 200, 0.20);
+      --tab-active-bg: rgba(52, 211, 153, 0.20);
+      --stage-bg:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(52, 211, 153, 0.13), transparent 68%),
+        rgba(3, 12, 9, 0.58);
+      --rest-bar-bg: rgba(8, 26, 20, 0.92);
+      --rest-bar-glass-bg: rgba(8, 28, 21, 0.78);
+      --chart-dot-bg: #040F0C;
+      --overlay-bg: rgba(1, 10, 7, 0.74);
+      --picker-overlay-bg: rgba(1, 9, 6, 0.80);
+      --toast-bg: rgba(8, 26, 20, 0.95);
+      --body-fill-1: #164035;
+      --body-fill-2: #0C251F;
+      --body-fill-3: #071713;
+      --body-stroke: rgba(110, 231, 183, 0.30);
+      --surface-selected: rgba(52, 211, 153, 0.16);
+      --switch-on-bg: rgba(52, 211, 153, 0.50);
+
+      --text: #F2FBF7;
+      --text-secondary: rgba(215, 242, 230, 0.72);
+      --text-muted: rgba(182, 224, 206, 0.48);
+
+      --btn-primary-bg: linear-gradient(180deg, #5EEAD4 0%, #30D158 100%);
+      --btn-primary-hover: linear-gradient(180deg, #7FF0DE 0%, #44DA68 100%);
+      --btn-primary-border: rgba(167, 243, 208, 0.85);
+      --btn-primary-color: #041E11;
+      --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.60), 0 6px 18px rgba(48, 209, 88, 0.28);
+
+      --cyan: #5EEAD4;
+      --cyan-soft: rgba(94, 234, 212, 0.14);
+      --cyan-border: rgba(94, 234, 212, 0.34);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      [data-theme="emerald"] {
+        --glass-bg: rgba(94, 234, 200, 0.068);
+        --glass-strong-bg: rgba(8, 24, 19, 0.80);
+      }
+    }
+
+    [data-theme="sunset"] {
+      color-scheme: dark;
+      --bg: #110A08;
+      --bg-elevated: rgba(34, 19, 14, 0.94);
+      --ambient-bg:
+        radial-gradient(ellipse 120% 48% at 50% -14%, rgba(251, 146, 60, 0.26), transparent 70%),
+        radial-gradient(ellipse 85% 44% at 88% 26%, rgba(244, 63, 94, 0.16), transparent 68%),
+        #110A08;
+      --orb-1-bg: radial-gradient(circle, rgba(251, 146, 60, 0.52) 0%, transparent 72%);
+      --orb-2-bg: radial-gradient(circle, rgba(244, 63, 94, 0.38) 0%, transparent 72%);
+      --orb-3-bg: radial-gradient(circle, rgba(245, 158, 11, 0.36) 0%, transparent 72%);
+      --orb-opacity: 0.44;
+
+      --glass-bg: rgba(30, 18, 14, 0.88);
+      --glass-strong-bg: rgba(26, 15, 11, 0.96);
+      --glass-border: rgba(255, 205, 168, 0.16);
+      --glass-border-strong: rgba(255, 205, 168, 0.24);
+      --header-icon-bg: rgba(253, 186, 116, 0.10);
+      --tabbar-bg: rgba(26, 15, 11, 0.90);
+      --tabbar-glass-bg: rgba(28, 16, 12, 0.72);
+      --tabbar-border: rgba(255, 205, 168, 0.20);
+      --tab-active-bg: rgba(251, 146, 60, 0.22);
+      --stage-bg:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(251, 146, 60, 0.13), transparent 68%),
+        rgba(14, 8, 6, 0.58);
+      --rest-bar-bg: rgba(30, 17, 12, 0.92);
+      --rest-bar-glass-bg: rgba(32, 18, 13, 0.78);
+      --chart-dot-bg: #110A08;
+      --overlay-bg: rgba(12, 5, 3, 0.74);
+      --picker-overlay-bg: rgba(10, 4, 2, 0.80);
+      --toast-bg: rgba(30, 17, 12, 0.95);
+      --body-fill-1: #4A2B20;
+      --body-fill-2: #2B1712;
+      --body-fill-3: #1B0E0A;
+      --body-stroke: rgba(253, 186, 116, 0.30);
+      --surface-selected: rgba(251, 146, 60, 0.16);
+      --switch-on-bg: rgba(249, 115, 22, 0.55);
+
+      --text: #FFF7F2;
+      --text-secondary: rgba(255, 229, 212, 0.72);
+      --text-muted: rgba(235, 198, 174, 0.48);
+
+      --btn-primary-bg: linear-gradient(180deg, #FDBA74 0%, #F97316 100%);
+      --btn-primary-hover: linear-gradient(180deg, #FED7AA 0%, #FB8328 100%);
+      --btn-primary-border: rgba(255, 224, 188, 0.85);
+      --btn-primary-color: #230D03;
+      --btn-primary-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.58), 0 6px 18px rgba(249, 115, 22, 0.30);
+
+      --cyan: #FDBA74;
+      --cyan-soft: rgba(253, 186, 116, 0.15);
+      --cyan-border: rgba(253, 186, 116, 0.36);
+      --amber: #FBBF24;
+      --coral: #FB7185;
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      [data-theme="sunset"] {
+        --glass-bg: rgba(255, 180, 130, 0.068);
+        --glass-strong-bg: rgba(26, 15, 11, 0.80);
+      }
+    }
+
+    [data-theme="obsidian"] {
+      color-scheme: dark;
+      --bg: #07080B;
+      --bg-elevated: rgba(18, 20, 26, 0.94);
+      --ambient-bg:
+        radial-gradient(ellipse 115% 42% at 50% -14%, rgba(168, 198, 255, 0.085), transparent 72%),
+        #07080B;
+      --orb-1-bg: radial-gradient(circle, rgba(40, 53, 72, 0.85) 0%, transparent 72%);
+      --orb-2-bg: radial-gradient(circle, rgba(29, 44, 58, 0.75) 0%, transparent 72%);
+      --orb-3-bg: radial-gradient(circle, rgba(30, 36, 51, 0.80) 0%, transparent 72%);
+      --orb-opacity: 0.18;
+
+      --glass-bg: rgba(20, 22, 28, 0.90);
+      --glass-strong-bg: rgba(22, 24, 31, 0.96);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-border-strong: rgba(255, 255, 255, 0.17);
+      --header-icon-bg: rgba(255, 255, 255, 0.07);
+      --tabbar-bg: rgba(20, 22, 28, 0.90);
+      --tabbar-glass-bg: rgba(22, 24, 31, 0.68);
+      --tabbar-border: rgba(255, 255, 255, 0.15);
+      --tab-active-bg: rgba(255, 255, 255, 0.14);
+      --stage-bg:
+        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 68%),
+        rgba(8, 10, 15, 0.55);
+      --rest-bar-bg: rgba(18, 20, 28, 0.92);
+      --rest-bar-glass-bg: rgba(20, 22, 31, 0.78);
+      --chart-dot-bg: #07080B;
+      --overlay-bg: rgba(2, 5, 12, 0.72);
+      --picker-overlay-bg: rgba(2, 5, 13, 0.78);
+      --toast-bg: rgba(22, 24, 31, 0.95);
+      --body-fill-1: #232836;
+      --body-fill-2: #141822;
+      --body-fill-3: #0C0F16;
+      --body-stroke: rgba(255, 255, 255, 0.22);
+      --surface-selected: rgba(255, 255, 255, 0.12);
+
+      --text: #F5F7FA;
+      --text-secondary: rgba(235, 240, 248, 0.66);
+      --text-muted: rgba(235, 240, 248, 0.42);
+
+      --btn-primary-bg: #F4F6FA;
+      --btn-primary-hover: #FFFFFF;
+      --btn-primary-border: rgba(255, 255, 255, 0.92);
+      --btn-primary-color: #090B10;
+      --btn-primary-shadow: inset 0 1px 0 #FFFFFF, 0 4px 14px rgba(0, 0, 0, 0.34);
+
+      --cyan: #64D2FF;
+      --cyan-soft: rgba(100, 210, 255, 0.13);
+      --cyan-border: rgba(100, 210, 255, 0.28);
+      --emerald: #30D158;
+      --emerald-soft: rgba(48, 209, 88, 0.13);
+      --emerald-border: rgba(48, 209, 88, 0.28);
+      --amber: #FF9F0A;
+      --amber-soft: rgba(255, 159, 10, 0.13);
+      --amber-border: rgba(255, 159, 10, 0.28);
+      --coral: #FF453A;
+      --coral-soft: rgba(255, 69, 58, 0.13);
+      --coral-border: rgba(255, 69, 58, 0.28);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      [data-theme="obsidian"] {
         --glass-bg: rgba(255, 255, 255, 0.046);
         --glass-strong-bg: rgba(20, 22, 28, 0.78);
+      }
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #EAF1FA;
+      --bg-elevated: rgba(255, 255, 255, 0.94);
+      --ambient-bg:
+        radial-gradient(ellipse 115% 50% at 50% -10%, rgba(125, 211, 252, 0.42), transparent 68%),
+        radial-gradient(ellipse 75% 42% at 92% 35%, rgba(167, 243, 208, 0.34), transparent 66%),
+        radial-gradient(ellipse 75% 40% at 6% 78%, rgba(254, 215, 170, 0.30), transparent 66%),
+        #EAF1FA;
+      --orb-1-bg: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, transparent 72%);
+      --orb-2-bg: radial-gradient(circle, rgba(52, 211, 153, 0.28) 0%, transparent 72%);
+      --orb-3-bg: radial-gradient(circle, rgba(251, 191, 36, 0.22) 0%, transparent 72%);
+      --orb-opacity: 0.45;
+
+      --glass-bg: rgba(255, 255, 255, 0.86);
+      --glass-strong-bg: rgba(248, 251, 255, 0.95);
+      --glass-chip-bg: rgba(15, 23, 42, 0.05);
+      --glass-border: rgba(15, 23, 42, 0.085);
+      --glass-border-strong: rgba(15, 23, 42, 0.12);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92), inset 0 -0.5px 0 rgba(15, 23, 42, 0.04);
+      --glass-shadow: 0 10px 28px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --glass-shadow-strong: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 20px 50px rgba(15, 23, 42, 0.16);
+      --glass-shadow-sm: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+      --surface-subtle: rgba(15, 23, 42, 0.042);
+      --surface-control: rgba(15, 23, 42, 0.06);
+      --surface-hover: rgba(15, 23, 42, 0.10);
+      --surface-selected: rgba(2, 132, 199, 0.12);
+      --line-hairline: rgba(15, 23, 42, 0.09);
+      --line-subtle: rgba(15, 23, 42, 0.12);
+      --line-strong: rgba(15, 23, 42, 0.22);
+      --input-bg: rgba(255, 255, 255, 0.78);
+      --input-hover-bg: rgba(255, 255, 255, 0.96);
+      --header-icon-bg: rgba(255, 255, 255, 0.78);
+      --pill-bg: rgba(15, 23, 42, 0.055);
+      --tabbar-bg: rgba(255, 255, 255, 0.90);
+      --tabbar-glass-bg: rgba(255, 255, 255, 0.72);
+      --tabbar-border: rgba(15, 23, 42, 0.10);
+      --tab-active-bg: rgba(15, 23, 42, 0.09);
+      --tab-active-color: #0B1220;
+      --tab-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.90), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --stage-bg:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 255, 255, 0.90), transparent 72%),
+        rgba(226, 235, 248, 0.56);
+      --rest-bar-bg: rgba(255, 255, 255, 0.92);
+      --rest-bar-glass-bg: rgba(255, 255, 255, 0.80);
+      --ring-track: rgba(15, 23, 42, 0.09);
+      --chart-grid: rgba(15, 23, 42, 0.09);
+      --chart-axis: rgba(15, 23, 42, 0.56);
+      --chart-dot-bg: #FFFFFF;
+      --overlay-bg: rgba(15, 23, 42, 0.34);
+      --picker-overlay-bg: rgba(15, 23, 42, 0.42);
+      --toast-bg: rgba(255, 255, 255, 0.96);
+      --sheet-handle-bg: rgba(15, 23, 42, 0.20);
+      --body-fill-1: #FFFFFF;
+      --body-fill-2: #E2EAF5;
+      --body-fill-3: #CBD7E8;
+      --body-stroke: rgba(15, 23, 42, 0.20);
+      --body-guide: rgba(15, 23, 42, 0.14);
+      --muscle-stroke: rgba(255, 255, 255, 0.88);
+      --muscle-selected-stroke: #0F172A;
+      --switch-track: rgba(15, 23, 42, 0.16);
+      --switch-on-bg: rgba(2, 132, 199, 0.38);
+
+      --text: #0B1220;
+      --text-secondary: rgba(15, 23, 42, 0.68);
+      --text-muted: rgba(15, 23, 42, 0.48);
+      --active-ink: #0B1220;
+
+      --btn-primary-bg: #0F172A;
+      --btn-primary-hover: #1E293B;
+      --btn-primary-border: #0F172A;
+      --btn-primary-color: #FFFFFF;
+      --btn-primary-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22), 0 6px 16px rgba(15, 23, 42, 0.18);
+
+      --cyan: #0284C7;
+      --cyan-soft: rgba(2, 132, 199, 0.12);
+      --cyan-border: rgba(2, 132, 199, 0.30);
+      --emerald: #16A34A;
+      --emerald-soft: rgba(22, 163, 74, 0.12);
+      --emerald-border: rgba(22, 163, 74, 0.30);
+      --amber: #D97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --amber-border: rgba(217, 119, 6, 0.30);
+      --coral: #E11D48;
+      --coral-soft: rgba(225, 29, 72, 0.11);
+      --coral-border: rgba(225, 29, 72, 0.28);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      [data-theme="light"] {
+        --glass-bg: rgba(255, 255, 255, 0.72);
+        --glass-strong-bg: rgba(248, 251, 255, 0.86);
       }
     }
 
@@ -71,7 +416,6 @@
     }
 
     html {
-      color-scheme: dark;
       background: var(--bg);
       font-family: var(--font);
       color: var(--text);
@@ -89,24 +433,24 @@
       overflow-x: hidden;
     }
 
-    /* Quiet smoked obsidian Liquid Glass backdrop */
+    /* Dynamic Liquid Glass atmospheric backdrop */
     .ambient-bg {
       position: fixed;
       inset: 0;
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background:
-        radial-gradient(ellipse 115% 42% at 50% -14%, rgba(168, 198, 255, 0.085), transparent 72%),
-        #07080B;
+      background: var(--ambient-bg);
+      transition: background 0.35s var(--ease-out);
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
       filter: blur(92px);
-      opacity: 0.18;
+      opacity: var(--orb-opacity, 0.40);
       animation: none;
+      transition: opacity 0.35s var(--ease-out);
     }
 
     .orb-1 {
@@ -114,7 +458,7 @@
       height: 340px;
       top: -120px;
       left: -80px;
-      background: radial-gradient(circle, rgba(40, 53, 72, 0.85) 0%, transparent 72%);
+      background: var(--orb-1-bg);
     }
 
     .orb-2 {
@@ -122,7 +466,7 @@
       height: 320px;
       top: 26%;
       right: -120px;
-      background: radial-gradient(circle, rgba(29, 44, 58, 0.75) 0%, transparent 72%);
+      background: var(--orb-2-bg);
     }
 
     .orb-3 {
@@ -130,7 +474,7 @@
       height: 380px;
       bottom: -140px;
       left: 12%;
-      background: radial-gradient(circle, rgba(30, 36, 51, 0.80) 0%, transparent 72%);
+      background: var(--orb-3-bg);
     }
 
     @keyframes drift1 {
@@ -168,7 +512,7 @@
       background: var(--glass-strong-bg);
       border: 1px solid var(--glass-border-strong);
       border-radius: var(--radius-xl);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 22px 54px rgba(0, 0, 0, 0.56);
+      box-shadow: var(--glass-shadow-strong);
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -179,8 +523,8 @@
     }
 
     .glass-inner {
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
       border-radius: var(--radius-md);
     }
 
@@ -262,14 +606,14 @@
       width: 40px;
       height: 40px;
       border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line-subtle);
+      background: var(--header-icon-bg);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 6px 18px rgba(0, 0, 0, 0.28);
+      box-shadow: var(--glass-highlight), var(--glass-shadow-sm);
       transition: transform 0.12s var(--ease-out), background 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
     }
 
@@ -281,7 +625,7 @@
     }
 
     .icon-btn:active { transform: scale(0.95); }
-    .icon-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--line-strong); }
     .icon-btn svg { width: 19px; height: 19px; }
 
     .active-dot-btn {
@@ -387,8 +731,8 @@
       border-radius: var(--pill);
       font-size: 12px;
       font-weight: 600;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--line-subtle);
+      background: var(--pill-bg);
       color: var(--text);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -429,29 +773,29 @@
       min-height: 42px;
       padding: 9px 16px;
       border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-control);
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+      box-shadow: var(--glass-highlight);
       transition: transform 0.12s var(--ease-out), background 0.16s var(--ease-out), border-color 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
     }
 
     .btn:active { transform: scale(0.97); }
-    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+    .btn:hover { background: var(--surface-hover); border-color: var(--line-strong); }
     .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-primary {
-      background: #F4F6FA;
-      border-color: rgba(255, 255, 255, 0.92);
-      color: #090B10;
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-border);
+      color: var(--btn-primary-color);
       font-weight: 700;
-      box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 14px rgba(0, 0, 0, 0.34);
+      box-shadow: var(--btn-primary-shadow);
     }
-    .btn-primary:hover { background: #FFFFFF; }
+    .btn-primary:hover { background: var(--btn-primary-hover); }
 
     .btn-emerald {
       background: #30D158;
@@ -485,8 +829,8 @@
     .reminder-banner {
       padding: 15px 16px;
       border-radius: var(--radius-lg);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: var(--surface-control);
+      border: 1px solid var(--line-subtle);
       box-shadow: var(--glass-highlight), var(--glass-shadow);
     }
 
@@ -497,8 +841,8 @@
       gap: 8px;
       padding: 10px 12px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
     }
 
     .btn-block { width: 100%; }
@@ -509,7 +853,7 @@
       box-shadow: none;
       color: var(--text-secondary);
     }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); color: var(--text); }
+    .btn-ghost:hover { background: var(--surface-control); color: var(--text); }
 
     /* Form Controls */
     .field {
@@ -531,11 +875,10 @@
       min-height: 42px;
       padding: 9px 12px;
       border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--line-subtle);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 14.5px;
-      color-scheme: dark;
       outline: none;
       font-variant-numeric: tabular-nums;
       transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background 0.15s var(--ease-out);
@@ -577,9 +920,9 @@
       min-height: 42px;
       padding: 9px 12px;
       border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      background: rgba(255, 255, 255, 0.048);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+      border: 1px solid var(--line-subtle);
+      background: var(--input-bg);
+      box-shadow: var(--glass-highlight);
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
@@ -603,8 +946,8 @@
     }
 
     .glass-select-btn:hover {
-      border-color: rgba(255, 255, 255, 0.28);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(10, 16, 34, 0.68));
+      border-color: var(--line-strong);
+      background: var(--input-hover-bg);
     }
 
     .glass-select-text {
@@ -626,7 +969,7 @@
     /* Liquid Glass Picker & Confirm Sheet */
     .picker-overlay {
       z-index: 130;
-      background: rgba(2, 5, 13, 0.78);
+      background: var(--picker-overlay-bg);
     }
 
     .picker-sheet {
@@ -645,8 +988,8 @@
       min-height: 48px;
       padding: 10px 14px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--line-hairline);
+      background: var(--surface-subtle);
       color: var(--text);
       display: flex;
       align-items: center;
@@ -663,9 +1006,9 @@
     }
 
     .picker-option.selected {
-      background: rgba(255, 255, 255, 0.11);
-      border-color: rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
+      background: var(--surface-selected);
+      border-color: var(--cyan-border);
+      box-shadow: var(--glass-highlight);
     }
 
     .picker-opt-main {
@@ -686,7 +1029,7 @@
     }
 
     .picker-option.selected .picker-opt-title {
-      color: #FFFFFF;
+      color: var(--active-ink);
     }
 
     .picker-radio {
@@ -694,8 +1037,8 @@
       height: 22px;
       border-radius: 50%;
       flex-shrink: 0;
-      border: 1.8px solid rgba(255, 255, 255, 0.26);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1.8px solid var(--line-strong);
+      background: var(--surface-subtle);
       display: grid;
       place-items: center;
       color: transparent;
@@ -703,9 +1046,9 @@
     }
 
     .picker-option.selected .picker-radio {
-      border-color: #F4F6FA;
-      background: #F4F6FA;
-      color: #090B10;
+      border-color: var(--btn-primary-border);
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-color);
       box-shadow: none;
     }
 
@@ -755,8 +1098,8 @@
       display: flex;
       padding: 3px;
       border-radius: var(--pill);
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-control);
+      border: 1px solid var(--line-subtle);
       gap: 3px;
     }
 
@@ -776,9 +1119,9 @@
 
     .seg-btn:active { transform: scale(0.97); }
     .seg-btn.active {
-      background: rgba(255, 255, 255, 0.15);
-      color: var(--text);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.25);
+      background: var(--tab-active-bg);
+      color: var(--tab-active-color);
+      box-shadow: var(--tab-active-shadow);
     }
 
     /* Rating rail (energy/feel 1-5) */
@@ -788,8 +1131,8 @@
       gap: 3px;
       padding: 3px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
     }
 
     .rating-btn {
@@ -807,9 +1150,9 @@
 
     .rating-btn:active { transform: scale(0.95); }
     .rating-btn.active {
-      background: rgba(255, 255, 255, 0.16);
-      color: #FFFFFF;
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+      background: var(--tab-active-bg);
+      color: var(--tab-active-color);
+      box-shadow: var(--tab-active-shadow);
     }
 
     /* Charge Hero Ring */
@@ -850,9 +1193,9 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: rgba(255, 255, 255, 0.032);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.20);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
+      box-shadow: var(--glass-highlight);
     }
 
     .ring-kicker {
@@ -885,8 +1228,8 @@
       gap: 0;
       padding: 12px 0;
       margin-bottom: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--line-hairline);
+      border-bottom: 1px solid var(--line-hairline);
     }
 
     .metric-box {
@@ -898,7 +1241,7 @@
     }
 
     .metric-box:not(:first-child) {
-      border-left: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 1px solid var(--line-hairline);
     }
 
     .metric-box-label {
@@ -917,8 +1260,8 @@
     .progress-track {
       height: 11px;
       border-radius: var(--pill);
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--ring-track);
+      border: 1px solid var(--line-hairline);
       overflow: hidden;
       position: relative;
     }
@@ -939,8 +1282,8 @@
     .window-tile {
       padding: 11px 12px;
       border-radius: 15px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
     }
 
     .window-time {
@@ -966,7 +1309,7 @@
       border-radius: 0;
       background: transparent;
       border: 0;
-      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      border-top: 1px solid var(--line-hairline);
     }
     .log-item:first-child { border-top: 0; }
 
@@ -986,8 +1329,8 @@
       gap: 6px;
       padding: 7px 12px;
       border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-subtle);
       color: var(--text);
       font-size: 12.5px;
       font-weight: 600;
@@ -997,15 +1340,15 @@
     }
 
     .chip:active { transform: scale(0.96); }
-    .chip:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.25); }
+    .chip:hover { background: var(--surface-hover); border-color: var(--line-strong); }
     .chip.active { background: var(--cyan-soft); border-color: var(--cyan-border); color: var(--cyan); }
 
     /* Verdict box */
     .verdict-box {
       padding: 13px 14px;
       border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-subtle);
     }
 
     .verdict-box.ok { border-color: var(--emerald-border); background: rgba(52, 211, 153, 0.09); }
@@ -1035,14 +1378,14 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 3px;
       border-radius: var(--pill);
-      background: rgba(20, 22, 28, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30), 0 18px 44px rgba(0, 0, 0, 0.62);
+      background: var(--tabbar-bg);
+      border: 1px solid var(--tabbar-border);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .tabbar {
-        background: rgba(22, 24, 31, 0.68);
+        background: var(--tabbar-glass-bg);
         -webkit-backdrop-filter: blur(32px) saturate(195%);
         backdrop-filter: blur(32px) saturate(195%);
       }
@@ -1069,9 +1412,9 @@
     .tab-btn svg { width: 20px; height: 20px; }
 
     .tab-btn.active {
-      color: #FFFFFF;
-      background: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30);
+      color: var(--tab-active-color);
+      background: var(--tab-active-bg);
+      box-shadow: var(--tab-active-shadow);
     }
 
     /* Muscle Map */
@@ -1079,11 +1422,9 @@
       position: relative;
       padding: 14px 6px 10px;
       border-radius: 20px;
-      background:
-        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 68%),
-        rgba(8, 10, 15, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
+      background: var(--stage-bg);
+      border: 1px solid var(--line-hairline);
+      box-shadow: var(--glass-highlight);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
@@ -1114,7 +1455,7 @@
     }
 
     .body-silhouette {
-      stroke: rgba(165, 243, 252, 0.24);
+      stroke: var(--body-stroke);
       stroke-width: 1.25;
       stroke-linejoin: round;
       stroke-linecap: round;
@@ -1122,7 +1463,7 @@
 
     .body-guide {
       fill: none;
-      stroke: rgba(255, 255, 255, 0.09);
+      stroke: var(--body-guide);
       stroke-width: 0.9;
       stroke-linecap: round;
       pointer-events: none;
@@ -1130,16 +1471,16 @@
 
     .muscle-zone {
       cursor: pointer;
-      stroke: rgba(5, 10, 22, 0.78);
+      stroke: var(--muscle-stroke);
       stroke-width: 1.05;
       stroke-linejoin: round;
       stroke-linecap: round;
       transition: opacity 0.18s ease, filter 0.18s ease;
     }
 
-    .muscle-zone:hover { opacity: 0.94; filter: brightness(1.16); }
+    .muscle-zone:hover { opacity: 0.94; filter: brightness(1.12); }
     .muscle-zone.fatigued { filter: drop-shadow(0 0 5px rgba(251, 113, 133, 0.45)); }
-    .muscle-zone.selected { stroke: #FFFFFF; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(92, 225, 255, 0.75)); }
+    .muscle-zone.selected { stroke: var(--muscle-selected-stroke); stroke-width: 2; filter: drop-shadow(0 0 7px var(--cyan-border)); }
 
     .muscle-fiber {
       fill: none;
@@ -1161,8 +1502,8 @@
       gap: 6px;
       padding: 9px 11px 8px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--line-hairline);
+      background: var(--surface-subtle);
       cursor: pointer;
       touch-action: manipulation;
       text-align: left;
@@ -1181,7 +1522,7 @@
       width: 100%;
       height: 3px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--ring-track);
       overflow: hidden;
     }
 
@@ -1200,9 +1541,9 @@
       z-index: 30;
       padding: 10px 12px;
       border-radius: 18px;
-      background: rgba(12, 20, 38, 0.92);
+      background: var(--rest-bar-bg);
       border: 1px solid var(--cyan-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 26px rgba(0, 0, 0, 0.45);
+      box-shadow: var(--glass-highlight), var(--glass-shadow-sm);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1211,7 +1552,7 @@
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .rest-bar {
-        background: rgba(12, 24, 46, 0.76);
+        background: var(--rest-bar-glass-bg);
         -webkit-backdrop-filter: blur(20px) saturate(165%);
         backdrop-filter: blur(20px) saturate(165%);
       }
@@ -1233,13 +1574,13 @@
       align-items: center;
       padding: 6px 5px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
     }
 
     .set-row.done {
-      background: rgba(52, 211, 153, 0.08);
-      border-color: rgba(52, 211, 153, 0.25);
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
     }
 
     .set-row-pr {
@@ -1255,8 +1596,8 @@
       width: 38px;
       height: 38px;
       border-radius: 11px;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.06);
+      border: 1.5px solid var(--line-strong);
+      background: var(--surface-control);
       color: transparent;
       display: grid;
       place-items: center;
@@ -1308,7 +1649,7 @@
       display: none;
       align-items: flex-end;
       justify-content: center;
-      background: rgba(2, 5, 12, 0.72);
+      background: var(--overlay-bg);
       padding: max(12px, var(--safe-top)) max(10px, var(--safe-right)) 0 max(10px, var(--safe-left));
     }
 
@@ -1345,7 +1686,7 @@
       width: 40px;
       height: 4px;
       border-radius: var(--pill);
-      background: rgba(255, 255, 255, 0.28);
+      background: var(--sheet-handle-bg);
       margin: 10px auto 2px;
       flex-shrink: 0;
     }
@@ -1356,7 +1697,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 18px 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      border-bottom: 1px solid var(--line-hairline);
       flex-shrink: 0;
     }
 
@@ -1386,7 +1727,7 @@
       justify-content: center;
       padding: max(18px, var(--safe-top)) max(16px, var(--safe-right)) max(18px, var(--safe-bottom)) max(16px, var(--safe-left));
       overflow-y: auto;
-      background: rgba(4, 7, 16, 0.72);
+      background: var(--overlay-bg);
     }
 
     .onboarding-screen.open { display: flex; }
@@ -1406,8 +1747,8 @@
       gap: 12px;
       padding: 10px 12px;
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
     }
 
     .switch {
@@ -1423,8 +1764,8 @@
       position: absolute;
       inset: 0;
       border-radius: var(--pill);
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: var(--switch-track);
+      border: 1px solid var(--line-subtle);
       cursor: pointer;
       transition: background 0.18s ease;
     }
@@ -1438,12 +1779,12 @@
       top: 2px;
       border-radius: 50%;
       background: #FFFFFF;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.30);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .switch input:checked + .slider {
-      background: rgba(92, 225, 255, 0.45);
+      background: var(--switch-on-bg);
       border-color: var(--cyan);
     }
 
@@ -1458,7 +1799,7 @@
       width: 100%;
       height: 6px;
       border-radius: var(--pill);
-      background: rgba(255, 255, 255, 0.16);
+      background: var(--switch-track);
       outline: none;
     }
 
@@ -1492,9 +1833,10 @@
     .toast {
       padding: 10px 16px;
       border-radius: var(--pill);
-      background: rgba(14, 22, 42, 0.94);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 28px rgba(0, 0, 0, 0.5);
+      background: var(--toast-bg);
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
+      color: var(--text);
       font-size: 13px;
       font-weight: 600;
       text-align: center;
@@ -1507,7 +1849,7 @@
     /* Dividers & details */
     .divider {
       height: 1px;
-      background: rgba(255, 255, 255, 0.09);
+      background: var(--line-hairline);
       margin: 2px 0;
     }
 
@@ -1517,15 +1859,15 @@
       color: var(--text-muted);
       font-size: 13px;
       border-radius: 14px;
-      border: 1px dashed rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--line-subtle);
+      background: var(--surface-subtle);
     }
 
     .settings-group {
       padding: 14px;
       border-radius: 18px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-hairline);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1557,8 +1899,8 @@
       width: 30px;
       height: 30px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line-subtle);
+      background: var(--surface-subtle);
       color: var(--text-secondary);
       display: grid;
       place-items: center;
@@ -1588,8 +1930,8 @@
     .workout-ex-card {
       padding: 14px;
       border-radius: 20px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-subtle);
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -1598,8 +1940,8 @@
     .alt-card {
       padding: 12px;
       border-radius: 16px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-subtle);
+      border: 1px solid var(--line-subtle);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -1608,11 +1950,98 @@
     .history-ex-detail {
       margin-top: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid var(--line-hairline);
       display: flex;
       flex-direction: column;
       gap: 6px;
     }
+
+    /* Theme picker cards in Settings */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .theme-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px;
+      border-radius: 16px;
+      border: 1.5px solid var(--line-subtle);
+      background: var(--surface-subtle);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s var(--ease-out), border-color 0.18s var(--ease-out), background 0.18s var(--ease-out), box-shadow 0.18s var(--ease-out);
+    }
+
+    .theme-card:active { transform: scale(0.97); }
+    .theme-card.span-2 { grid-column: span 2; flex-direction: row; align-items: center; gap: 12px; }
+    .theme-card.span-2 .theme-swatch { width: 88px; height: 42px; flex-shrink: 0; }
+    .theme-card.active {
+      border-color: var(--cyan);
+      background: var(--surface-selected);
+      box-shadow: 0 0 0 2px var(--cyan-soft);
+    }
+
+    .theme-swatch {
+      position: relative;
+      width: 100%;
+      height: 46px;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .theme-swatch-glass {
+      width: 44%;
+      height: 22px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .theme-swatch-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    .theme-meta { min-width: 0; flex: 1; }
+    .theme-name { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--text); }
+    .theme-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; }
+    .theme-check {
+      position: absolute;
+      top: 61px;
+      right: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-color);
+      font-size: 11px;
+      font-weight: 800;
+      display: none;
+      place-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+    .theme-card.span-2 .theme-check {
+      top: 50%;
+      right: 12px;
+      transform: translateY(-50%);
+    }
+    .theme-card.active .theme-check { display: grid; }
 
     .hidden { display: none !important; }
   </style>
@@ -1793,6 +2222,79 @@
 
     const STORAGE_KEY = 'zaryad_app_state_v1';
     const APP_VERSION = '1.0.7';
+    const DEFAULT_THEME = 'ocean';
+    const THEMES = [
+      {
+        id: 'ocean',
+        name: 'Океан',
+        sub: 'Глубокий синий и лёд',
+        metaColor: '#060D1C',
+        swatchBg: 'radial-gradient(circle at 22% 18%, #38BDF8 0%, #1D4ED8 46%, #060D1C 100%)',
+        swatchDot: '#5CE1FF',
+        swatchGlass: 'rgba(186,230,253,0.22)'
+      },
+      {
+        id: 'emerald',
+        name: 'Изумруд',
+        sub: 'Лесной обсидиан и мята',
+        metaColor: '#040F0C',
+        swatchBg: 'radial-gradient(circle at 22% 18%, #34D399 0%, #0F766E 48%, #040F0C 100%)',
+        swatchDot: '#5EEAD4',
+        swatchGlass: 'rgba(167,243,208,0.22)'
+      },
+      {
+        id: 'sunset',
+        name: 'Закат',
+        sub: 'Тёплый янтарь и коралл',
+        metaColor: '#110A08',
+        swatchBg: 'radial-gradient(circle at 22% 18%, #FB923C 0%, #BE123C 54%, #110A08 100%)',
+        swatchDot: '#FDBA74',
+        swatchGlass: 'rgba(254,215,170,0.22)'
+      },
+      {
+        id: 'light',
+        name: 'Светлое стекло',
+        sub: 'Дневной стиль iOS',
+        metaColor: '#EAF1FA',
+        swatchBg: 'radial-gradient(circle at 20% 18%, #BAE6FD 0%, #A7F3D0 52%, #EAF1FA 100%)',
+        swatchDot: '#0F172A',
+        swatchGlass: 'rgba(255,255,255,0.72)'
+      },
+      {
+        id: 'obsidian',
+        name: 'Графит',
+        sub: 'Спокойный монохром',
+        metaColor: '#07080B',
+        swatchBg: 'radial-gradient(circle at 24% 18%, #475569 0%, #1E293B 46%, #07080B 100%)',
+        swatchDot: '#F4F6FA',
+        swatchGlass: 'rgba(255,255,255,0.14)'
+      }
+    ];
+
+    function normalizeThemeId(id) {
+      return THEMES.some(t => t.id === id) ? id : DEFAULT_THEME;
+    }
+
+    function applyTheme(themeId) {
+      const id = normalizeThemeId(themeId);
+      const t = THEMES.find(x => x.id === id) || THEMES[0];
+      try {
+        if (document && document.documentElement && document.documentElement.dataset) {
+          document.documentElement.dataset.theme = id;
+        }
+        if (document && typeof document.querySelector === 'function') {
+          const metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme && typeof metaTheme.setAttribute === 'function') {
+            metaTheme.setAttribute('content', t.metaColor);
+          }
+          const metaScheme = document.querySelector('meta[name="color-scheme"]');
+          if (metaScheme && typeof metaScheme.setAttribute === 'function') {
+            metaScheme.setAttribute('content', id === 'light' ? 'light' : 'dark');
+          }
+        }
+      } catch (_) {}
+      return id;
+    }
     const UPDATE_API_URL = 'https://api.github.com/repos/matveycmdshcmd2003/zaryad-app/releases/tags/latest';
     const UPDATE_RELEASE_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/tag/latest';
     const UPDATE_FALLBACK_APK_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/download/latest/zaryad-debug.apk';
@@ -2244,6 +2746,7 @@
 
     function createDefaultSettings() {
       return {
+        theme: DEFAULT_THEME,
         sleepGoalHours: 8,
         sleepPenaltyThresholdHours: 7,
         sleepPenaltyPct: 22,
@@ -2493,6 +2996,7 @@
           });
         }
         base.settings = {
+          theme: normalizeThemeId(s.theme),
           sleepGoalHours: round1(clamp(safeNum(s.sleepGoalHours, ds.sleepGoalHours), 5, 12)),
           sleepPenaltyThresholdHours: round1(clamp(safeNum(s.sleepPenaltyThresholdHours, ds.sleepPenaltyThresholdHours), 4, 11)),
           sleepPenaltyPct: Math.round(clamp(safeNum(s.sleepPenaltyPct, ds.sleepPenaltyPct), 0, 50)),
@@ -2872,9 +3376,9 @@
     }
 
     function getReadinessColor(pct) {
-      if (pct <= 40) return '#FF453A';
-      if (pct <= 79) return '#FF9F0A';
-      return '#30D158';
+      if (pct <= 40) return 'var(--coral)';
+      if (pct <= 79) return 'var(--amber)';
+      return 'var(--emerald)';
     }
 
     function getReadinessClass(pct) {
@@ -4477,8 +4981,9 @@
 
       // Charge ring geometry
       const charge = c.chargeIndex;
-      const chargeColor = charge >= 75 ? '#30D158' : (charge >= 50 ? '#64D2FF' : (charge >= 35 ? '#FF9F0A' : '#FF453A'));
-      const chargeColor2 = charge >= 75 ? '#64D2FF' : (charge >= 50 ? '#40C8E0' : (charge >= 35 ? '#FF9500' : '#FF3B30'));
+      const isLight = (state.settings && state.settings.theme === 'light');
+      const chargeColor = charge >= 75 ? (isLight ? '#16A34A' : '#34D399') : (charge >= 50 ? (isLight ? '#0284C7' : '#5CE1FF') : (charge >= 35 ? (isLight ? '#D97706' : '#FBBF24') : (isLight ? '#E11D48' : '#FB7185')));
+      const chargeColor2 = charge >= 75 ? (isLight ? '#0284C7' : '#5CE1FF') : (charge >= 50 ? (isLight ? '#0EA5E9' : '#38BDF8') : (charge >= 35 ? (isLight ? '#EA580C' : '#F97316') : (isLight ? '#BE123C' : '#F43F5E')));
       const chargeLabel = charge >= 80 ? 'Пиковый заряд' : (charge >= 65 ? 'Готов к нагрузке' : (charge >= 45 ? 'Умеренный режим' : 'Нужно восстановление'));
       const r = 84;
       const circ = 2 * Math.PI * r;
@@ -4526,7 +5031,7 @@
       const pTotal = Math.round(c.proteinMap[pDate] || 0);
       const pLeft = Math.max(0, pGoal - pTotal);
       const pPct = pGoal > 0 ? Math.min(100, Math.round((pTotal / pGoal) * 100)) : 0;
-      const pColor = pPct >= 95 ? '#30D158' : (pPct >= 70 ? '#64D2FF' : (pPct >= 45 ? '#FF9F0A' : '#FF453A'));
+      const pColor = pPct >= 95 ? 'var(--emerald)' : (pPct >= 70 ? 'var(--cyan)' : (pPct >= 45 ? 'var(--amber)' : 'var(--coral)'));
       const pEntries = state.proteinLogs
         .filter(x => x.date === pDate)
         .slice()
@@ -4566,7 +5071,7 @@
                   <stop offset="100%" stop-color="${chargeColor2}"/>
                 </linearGradient>
               </defs>
-              <circle cx="107" cy="107" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11"/>
+              <circle cx="107" cy="107" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="11"/>
               <circle class="ring-progress" cx="107" cy="107" r="${r}" fill="none"
                 stroke="url(#chargeGrad)" stroke-width="11" stroke-linecap="round"
                 stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
@@ -4596,18 +5101,18 @@
           </div>
 
           ${(c.systemicApplied >= 1 || c.dayFatigue.pct >= 1) ? `
-            <div class="col" style="width:100%;gap:6px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);">
+            <div class="col" style="width:100%;gap:6px;padding:9px 12px;border-radius:14px;background:var(--surface-subtle);border:1px solid var(--line-hairline);">
               ${c.systemicApplied >= 1 ? `
-                <div class="row-between small" style="gap:8px;">
-                  <span class="muted">🏋️ Усталость после тренировки</span>
-                  <span class="num bold" style="color:var(--coral);">−${Math.round(c.systemicApplied)}%${c.systemic.clearAtMs ? ' · спадёт к ' + formatTimeFromMs(c.systemic.clearAtMs) : ''}</span>
+                <div class="row-between small" style="gap:8px;text-align:left;">
+                  <span class="muted">🏋️ После тренировки</span>
+                  <span class="num bold" style="color:var(--coral);white-space:nowrap;flex-shrink:0;">−${Math.round(c.systemicApplied)}%${c.systemic.clearAtMs ? ' · до ' + formatTimeFromMs(c.systemic.clearAtMs) : ''}</span>
                 </div>` : ''}
               ${c.dayFatigue.pct >= 1 ? `
-                <div class="row-between small" style="gap:8px;">
+                <div class="row-between small" style="gap:8px;text-align:left;">
                   <span class="muted">${c.dayFatigue.hoursAwake !== null && c.dayFatigue.hoursAwake >= state.settings.dayFatigueStartHours
                     ? ('🌆 Долгий день (' + formatNumber(c.dayFatigue.hoursAwake, 1) + ' ч' + (c.dayFatigue.isLateNight ? ', вечер' : '') + ')')
                     : '🌙 Поздний вечер (пора спать)'}</span>
-                  <span class="num bold" style="color:var(--amber);">−${Math.round(c.dayFatigue.pct)}%</span>
+                  <span class="num bold" style="color:var(--amber);white-space:nowrap;flex-shrink:0;">−${Math.round(c.dayFatigue.pct)}%</span>
                 </div>` : ''}
             </div>
           ` : ''}
@@ -5465,9 +5970,9 @@
       return `
         <defs>
           <linearGradient id="${prefix}_body" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#1B2742" stop-opacity="0.92"/>
-            <stop offset="52%" stop-color="#0D1528" stop-opacity="0.90"/>
-            <stop offset="100%" stop-color="#090F1E" stop-opacity="0.94"/>
+            <stop offset="0%" style="stop-color:var(--body-fill-1);stop-opacity:0.94;"/>
+            <stop offset="52%" style="stop-color:var(--body-fill-2);stop-opacity:0.92;"/>
+            <stop offset="100%" style="stop-color:var(--body-fill-3);stop-opacity:0.96;"/>
           </linearGradient>
           <linearGradient id="${prefix}_green" x1="15%" y1="0%" x2="85%" y2="100%">
             <stop offset="0%" stop-color="#6EE7B7"/>
@@ -7024,15 +7529,15 @@
       const gridSvg = ticks.map(t => {
         const y = yOf(t).toFixed(1);
         return `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-          <text x="${padL - 6}" y="${(Number(y) + 3.5).toFixed(1)}" fill="rgba(203,218,245,0.55)" font-size="9.5" text-anchor="end">${formatNumber(t, opts.yDecimals != null ? opts.yDecimals : 1)}</text>
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-dasharray="3 3"/>
+          <text x="${padL - 6}" y="${(Number(y) + 3.5).toFixed(1)}" fill="var(--chart-axis)" font-size="9.5" text-anchor="end">${formatNumber(t, opts.yDecimals != null ? opts.yDecimals : 1)}</text>
         `;
       }).join('');
 
       // X labels (first, middle, last)
       const xIdxs = n <= 3 ? labels.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
       const xSvg = xIdxs.map(i => `
-        <text x="${xOf(i).toFixed(1)}" y="${H - 7}" fill="rgba(203,218,245,0.55)" font-size="9.5" text-anchor="${i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}">${escapeHtml(labels[i])}</text>
+        <text x="${xOf(i).toFixed(1)}" y="${H - 7}" fill="var(--chart-axis)" font-size="9.5" text-anchor="${i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}">${escapeHtml(labels[i])}</text>
       `).join('');
 
       // Reference line
@@ -7076,7 +7581,7 @@
 
         const showDots = s.dotsOnly || s.showDots || pts.length <= 16;
         const dotsHtml = showDots ? pts.map(p =>
-          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${s.dotRadius || 3.2}" fill="${s.dotsOnly ? s.color : '#060913'}" stroke="${s.color}" stroke-width="1.8"/>`
+          `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${s.dotRadius || 3.2}" fill="${s.dotsOnly ? s.color : 'var(--chart-dot-bg)'}" stroke="${s.color}" stroke-width="1.8"/>`
         ).join('') : '';
 
         return pathHtml + dotsHtml;
@@ -7118,8 +7623,8 @@
       const gridSvg = ticks.map(t => {
         const y = yOf(t).toFixed(1);
         return `
-          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/>
-          <text x="${padL - 6}" y="${(Number(y) + 3.5).toFixed(1)}" fill="rgba(203,218,245,0.55)" font-size="9.5" text-anchor="end">${Math.round(t)}</text>
+          <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-dasharray="3 3"/>
+          <text x="${padL - 6}" y="${(Number(y) + 3.5).toFixed(1)}" fill="var(--chart-axis)" font-size="9.5" text-anchor="end">${Math.round(t)}</text>
         `;
       }).join('');
 
@@ -7145,7 +7650,7 @@
       const xIdxs = n <= 3 ? labels.map((_, i) => i) : [0, Math.floor((n - 1) / 2), n - 1];
       const xSvg = xIdxs.map(i => {
         const cx = padL + i * step + step / 2;
-        return `<text x="${cx.toFixed(1)}" y="${H - 7}" fill="rgba(203,218,245,0.55)" font-size="9.5" text-anchor="${i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}">${escapeHtml(labels[i])}</text>`;
+        return `<text x="${cx.toFixed(1)}" y="${H - 7}" fill="var(--chart-axis)" font-size="9.5" text-anchor="${i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle')}">${escapeHtml(labels[i])}</text>`;
       }).join('');
 
       return `
@@ -7632,7 +8137,30 @@
       const s = state.settings;
       const permBadge = getNotificationPermissionLabel();
 
+      const activeTheme = normalizeThemeId(s.theme);
       openModal('Настройки', `
+        <div class="settings-group" id="set-theme-group">
+          <div class="row-between">
+            <div class="settings-group-title">Оформление (тема)</div>
+            <span class="xs muted">Мгновенно</span>
+          </div>
+          <div class="theme-grid">
+            ${THEMES.map((t, idx) => `
+              <button type="button" class="theme-card${t.id === activeTheme ? ' active' : ''}${idx === THEMES.length - 1 && THEMES.length % 2 === 1 ? ' span-2' : ''}" data-theme-pick="${t.id}" aria-pressed="${t.id === activeTheme ? 'true' : 'false'}">
+                <div class="theme-swatch" style="background:${t.swatchBg};">
+                  <div class="theme-swatch-glass" style="background:${t.swatchGlass};"></div>
+                  <div class="theme-swatch-dot" style="background:${t.swatchDot};"></div>
+                </div>
+                <div class="theme-meta">
+                  <div class="theme-name">${escapeHtml(t.name)}</div>
+                  <div class="theme-sub">${escapeHtml(t.sub)}</div>
+                </div>
+                <span class="theme-check" aria-hidden="true">✓</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+
         <div class="settings-group">
           <div class="settings-group-title">Профиль</div>
           <div class="field">
@@ -7929,6 +8457,19 @@
         <button id="reset-all-btn" type="button" class="btn btn-danger btn-sm btn-block">Сбросить все данные приложения</button>
       `, {
         onMount: (bodyEl) => {
+          bodyEl.querySelectorAll('[data-theme-pick]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const id = normalizeThemeId(btn.dataset.themePick);
+              state.settings.theme = id;
+              applyTheme(id);
+              bodyEl.querySelectorAll('[data-theme-pick]').forEach(card => {
+                const isAct = card.dataset.themePick === id;
+                card.classList.toggle('active', isAct);
+                card.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+              });
+              refresh({ save: true, all: true });
+            });
+          });
           bodyEl.querySelectorAll('[data-sr-preset]').forEach(btn => {
             btn.addEventListener('click', () => {
               const inp = bodyEl.querySelector('#set-sr-interval');
@@ -8114,6 +8655,7 @@
                 localStorage.removeItem(STORAGE_KEY);
                 pauseRestTimer();
                 state = createDefaultState();
+                applyTheme(state.settings.theme);
                 closeModal();
                 refresh({ all: true });
                 showOnboardingIfNeeded();
@@ -8158,6 +8700,7 @@
         }
       });
       state = normalized;
+      applyTheme(state.settings.theme);
       pauseRestTimer();
       ui.restRemaining = state.settings.restTimerSeconds;
       closeModal();
@@ -8395,7 +8938,7 @@
       const notesHtml = renderReleaseNotesHtml(info.notes, APP_VERSION);
       openPickerOverlay('Нужно обновить приложение', `
         <div class="col" style="gap:12px;">
-          <div class="row-between" style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.10);border-radius:16px;padding:12px 14px;">
+          <div class="row-between" style="background:var(--surface-subtle);border:1px solid var(--line-hairline);border-radius:16px;padding:12px 14px;">
             <div>
               <div class="xs muted">Установлена</div>
               <div class="semi num">v${escapeHtml(APP_VERSION)}</div>
@@ -8406,7 +8949,7 @@
               <div class="semi num" style="color:var(--cyan);">v${escapeHtml(info.version)}</div>
             </div>
           </div>
-          <div style="background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:11px 13px;max-height:240px;overflow-y:auto;">
+          <div style="background:var(--surface-subtle);border:1px solid var(--line-hairline);border-radius:16px;padding:11px 13px;max-height:240px;overflow-y:auto;">
             <div class="xs bold" style="color:var(--text-secondary);letter-spacing:0.03em;text-transform:uppercase;margin-bottom:7px;">${notesHeading}</div>
             ${notesHtml}
           </div>
@@ -8557,6 +9100,7 @@
     }
 
     // Boot
+    applyTheme(state.settings.theme);
     initOnboarding();
     bindGlobalEvents();
     refresh({ all: true });
