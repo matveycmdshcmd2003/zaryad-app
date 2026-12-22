@@ -56,15 +56,47 @@ jobs:
         env:
           ANDROID_DEBUG_KEYSTORE_BASE64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
-            mkdir -p "$HOME/.android"
-            printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$HOME/.android/debug.keystore"
-            chmod 600 "$HOME/.android/debug.keystore"
-            echo "Restored persistent debug keystore:"
-            keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | grep -E "Owner:|SHA256:|Valid from:"
-          else
-            echo "::warning::ANDROID_DEBUG_KEYSTORE_BASE64 secret not set; falling back to ephemeral debug keystore"
+          if [ -z "$ANDROID_DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::ANDROID_DEBUG_KEYSTORE_BASE64 secret is missing!"
+            exit 1
           fi
+          KS_PATH="$RUNNER_TEMP/zaryad-debug.keystore"
+          printf '%s' "$ANDROID_DEBUG_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$KS_PATH"
+          chmod 600 "$KS_PATH"
+          mkdir -p "$HOME/.android"
+          cp "$KS_PATH" "$HOME/.android/debug.keystore"
+          EXPECTED_SHA256="$(keytool -list -v -keystore "$KS_PATH" -storepass android -alias androiddebugkey | grep -m1 'SHA256:' | sed 's/.*SHA256:[[:space:]]*//' | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          echo "ZARYAD_KEYSTORE_PATH=$KS_PATH" >> "$GITHUB_ENV"
+          echo "ZARYAD_EXPECTED_SHA256=$EXPECTED_SHA256" >> "$GITHUB_ENV"
+          echo "Restored persistent debug keystore (expected SHA-256: $EXPECTED_SHA256)"
+
+      - name: Configure Gradle debug signing config
+        run: |
+          python3 - <<'PY'
+          import os, re, pathlib
+          p = pathlib.Path("android/app/build.gradle")
+          text = p.read_text(encoding="utf-8")
+          ks_path = os.environ["ZARYAD_KEYSTORE_PATH"]
+          block = f"""
+              signingConfigs {{
+                  debug {{
+                      storeFile file("{ks_path}")
+                      storePassword "android"
+                      keyAlias "androiddebugkey"
+                      keyPassword "android"
+                  }}
+              }}
+          """
+          if "signingConfigs" in text:
+              print("Existing signingConfigs found; overriding debug signingConfig in buildTypes")
+              text = text + f'\nandroid.signingConfigs.debug {{ storeFile file("{ks_path}"); storePassword "android"; keyAlias "androiddebugkey"; keyPassword "android" }}\n'
+          else:
+              m = re.search(r'\n\s*buildTypes\s*\{', text)
+              assert m, "Could not locate buildTypes block in android/app/build.gradle"
+              text = text[:m.start()] + "\n" + block + text[m.start():]
+          p.write_text(text, encoding="utf-8")
+          print("Configured android/app/build.gradle to sign debug APK with persistent keystore")
+          PY
 
       - name: Accept Android SDK licenses
         run: |
@@ -83,11 +115,16 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk zaryad-debug.apk
           APKSIGNER="$(find "${ANDROID_HOME:-$ANDROID_SDK_ROOT}/build-tools" -name apksigner | sort -V | tail -n 1)"
-          if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --print-certs zaryad-debug.apk
-          else
-            keytool -printcert -jarfile zaryad-debug.apk || true
+          OUT="$("$APKSIGNER" verify --print-certs zaryad-debug.apk)"
+          echo "$OUT"
+          ACTUAL_SHA256="$(echo "$OUT" | grep -m1 'SHA-256 digest:' | sed 's/.*SHA-256 digest:[[:space:]]*//' | tr -d ' ' | tr '[:upper:]' '[:lower:]')"
+          echo "Expected SHA-256: $ZARYAD_EXPECTED_SHA256"
+          echo "Actual   SHA-256: $ACTUAL_SHA256"
+          if [ "$ACTUAL_SHA256" != "$ZARYAD_EXPECTED_SHA256" ]; then
+            echo "::error::APK signature SHA-256 mismatch!"
+            exit 1
           fi
+          echo "OK: APK signed with persistent Zaryad keystore!"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
