@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#060913">
+  <meta name="theme-color" content="#07080B">
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,33 +13,34 @@
   <title>Заряд</title>
   <style>
     :root {
-      --bg: #060913;
-      --bg-elevated: rgba(13, 20, 38, 0.92);
-      --glass-bg: rgba(14, 21, 39, 0.88);
-      --glass-strong-bg: rgba(16, 24, 44, 0.95);
-      --glass-chip-bg: rgba(255, 255, 255, 0.08);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-border-strong: rgba(255, 255, 255, 0.24);
-      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.28);
-      --glass-shadow: 0 12px 32px rgba(0, 0, 0, 0.38);
-      --glass-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
+      --bg: #07080B;
+      --bg-elevated: rgba(18, 20, 26, 0.94);
+      --glass-bg: rgba(20, 22, 28, 0.90);
+      --glass-strong-bg: rgba(22, 24, 31, 0.96);
+      --glass-chip-bg: rgba(255, 255, 255, 0.065);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-border-strong: rgba(255, 255, 255, 0.17);
+      --glass-highlight: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), inset 0 -0.5px 0 rgba(255, 255, 255, 0.04);
+      --glass-shadow: 0 16px 40px rgba(0, 0, 0, 0.46);
+      --glass-shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.30);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-      --text: #F2F7FF;
-      --text-secondary: rgba(226, 236, 255, 0.72);
-      --text-muted: rgba(203, 218, 245, 0.50);
+      --text: #F5F7FA;
+      --text-secondary: rgba(235, 240, 248, 0.66);
+      --text-muted: rgba(235, 240, 248, 0.42);
 
-      --cyan: #5CE1FF;
-      --cyan-soft: rgba(92, 225, 255, 0.16);
-      --cyan-border: rgba(92, 225, 255, 0.38);
-      --emerald: #34D399;
-      --emerald-soft: rgba(52, 211, 153, 0.16);
-      --emerald-border: rgba(52, 211, 153, 0.38);
-      --amber: #FBBF24;
-      --amber-soft: rgba(251, 191, 36, 0.16);
-      --amber-border: rgba(251, 191, 36, 0.38);
-      --coral: #FB7185;
-      --coral-soft: rgba(251, 113, 133, 0.16);
-      --coral-border: rgba(251, 113, 133, 0.38);
+      --cyan: #64D2FF;
+      --cyan-soft: rgba(100, 210, 255, 0.13);
+      --cyan-border: rgba(100, 210, 255, 0.28);
+      --emerald: #30D158;
+      --emerald-soft: rgba(48, 209, 88, 0.13);
+      --emerald-border: rgba(48, 209, 88, 0.28);
+      --amber: #FF9F0A;
+      --amber-soft: rgba(255, 159, 10, 0.13);
+      --amber-border: rgba(255, 159, 10, 0.28);
+      --coral: #FF453A;
+      --coral-soft: rgba(255, 69, 58, 0.13);
+      --coral-border: rgba(255, 69, 58, 0.28);
 
       --radius-xl: 26px;
       --radius-lg: 22px;
@@ -52,15 +53,15 @@
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
 
-      --tabbar-h: 68px;
-      --header-h: 62px;
+      --tabbar-h: 62px;
+      --header-h: 58px;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       :root {
-        --glass-bg: rgba(255, 255, 255, 0.06);
-        --glass-strong-bg: rgba(16, 24, 44, 0.72);
+        --glass-bg: rgba(255, 255, 255, 0.046);
+        --glass-strong-bg: rgba(20, 22, 28, 0.78);
       }
     }
 
@@ -88,7 +89,7 @@
       overflow-x: hidden;
     }
 
-    /* Ambient obsidian Liquid Glass background */
+    /* Quiet smoked obsidian Liquid Glass backdrop */
     .ambient-bg {
       position: fixed;
       inset: 0;
@@ -96,45 +97,40 @@
       overflow: hidden;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 90% 60% at 15% 0%, rgba(44, 58, 138, 0.34), transparent 68%),
-        radial-gradient(ellipse 75% 55% at 88% 12%, rgba(28, 132, 168, 0.24), transparent 65%),
-        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(30, 48, 110, 0.32), transparent 68%),
-        #060913;
+        radial-gradient(ellipse 115% 42% at 50% -14%, rgba(168, 198, 255, 0.085), transparent 72%),
+        #07080B;
     }
 
     .orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(64px);
-      will-change: transform;
-      opacity: 0.7;
+      filter: blur(92px);
+      opacity: 0.18;
+      animation: none;
     }
 
     .orb-1 {
       width: 340px;
       height: 340px;
-      top: -90px;
+      top: -120px;
       left: -80px;
-      background: radial-gradient(circle, rgba(67, 56, 202, 0.58) 0%, rgba(37, 99, 235, 0.16) 55%, transparent 72%);
-      animation: drift1 26s ease-in-out infinite alternate;
+      background: radial-gradient(circle, rgba(40, 53, 72, 0.85) 0%, transparent 72%);
     }
 
     .orb-2 {
       width: 320px;
       height: 320px;
-      top: 24%;
-      right: -110px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.40) 0%, rgba(14, 116, 144, 0.14) 55%, transparent 72%);
-      animation: drift2 32s ease-in-out infinite alternate;
+      top: 26%;
+      right: -120px;
+      background: radial-gradient(circle, rgba(29, 44, 58, 0.75) 0%, transparent 72%);
     }
 
     .orb-3 {
       width: 380px;
       height: 380px;
-      bottom: -130px;
-      left: 10%;
-      background: radial-gradient(circle, rgba(55, 48, 163, 0.48) 0%, rgba(30, 58, 138, 0.18) 55%, transparent 72%);
-      animation: drift3 30s ease-in-out infinite alternate;
+      bottom: -140px;
+      left: 12%;
+      background: radial-gradient(circle, rgba(30, 36, 51, 0.80) 0%, transparent 72%);
     }
 
     @keyframes drift1 {
@@ -172,19 +168,19 @@
       background: var(--glass-strong-bg);
       border: 1px solid var(--glass-border-strong);
       border-radius: var(--radius-xl);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 18px 44px rgba(0, 0, 0, 0.52);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28), 0 22px 54px rgba(0, 0, 0, 0.56);
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .glass, .glass-strong {
-        -webkit-backdrop-filter: blur(22px) saturate(165%);
-        backdrop-filter: blur(22px) saturate(165%);
+        -webkit-backdrop-filter: blur(28px) saturate(180%);
+        backdrop-filter: blur(28px) saturate(180%);
       }
     }
 
     .glass-inner {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: var(--radius-md);
     }
 
@@ -217,19 +213,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      border-radius: var(--pill);
-      background: rgba(12, 18, 34, 0.86);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-highlight), 0 10px 28px rgba(0, 0, 0, 0.36);
-    }
-
-    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-      .header-bar {
-        background: rgba(16, 24, 44, 0.56);
-        -webkit-backdrop-filter: blur(22px) saturate(165%);
-        backdrop-filter: blur(22px) saturate(165%);
-      }
+      padding: 2px 2px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
     }
 
     .brand {
@@ -240,15 +228,7 @@
     }
 
     .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 12px;
-      display: grid;
-      place-items: center;
-      background: linear-gradient(145deg, rgba(92, 225, 255, 0.28), rgba(52, 211, 153, 0.14));
-      border: 1px solid rgba(92, 225, 255, 0.42);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 0 18px rgba(92, 225, 255, 0.25);
-      flex-shrink: 0;
+      display: none;
     }
 
     .brand-text {
@@ -256,18 +236,19 @@
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 24px;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      margin-top: 2px;
     }
 
     .header-actions {
@@ -278,39 +259,46 @@
     }
 
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text);
       display: grid;
       place-items: center;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease;
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.24), 0 6px 18px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s var(--ease-out), background 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .icon-btn {
+        -webkit-backdrop-filter: blur(22px) saturate(180%);
+        backdrop-filter: blur(22px) saturate(180%);
+      }
     }
 
     .icon-btn:active { transform: scale(0.95); }
-    .icon-btn:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.28); }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
     .icon-btn svg { width: 19px; height: 19px; }
 
     .active-dot-btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: var(--pill);
       font-size: 12px;
-      font-weight: 600;
-      color: #062119;
-      background: linear-gradient(135deg, #34D399, #5CE1FF);
+      font-weight: 650;
+      color: #041B0B;
+      background: #30D158;
       border: 0;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: 0 0 16px rgba(52, 211, 153, 0.35);
-      transition: transform 0.12s ease;
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 4px 12px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s var(--ease-out);
     }
     .active-dot-btn:active { transform: scale(0.96); }
 
@@ -384,10 +372,10 @@
       font-size: 11.5px;
       line-height: 1.4;
       color: var(--text-muted);
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.035);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 2px 4px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
     }
 
     /* Pills & Badges */
@@ -418,11 +406,11 @@
       padding: 2px 7px;
       border-radius: var(--pill);
       font-size: 10.5px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #032216;
-      background: linear-gradient(135deg, #34D399, #6EE7B7);
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.45);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      color: #041B0B;
+      background: #30D158;
+      box-shadow: none;
       text-transform: uppercase;
     }
 
@@ -441,36 +429,36 @@
       min-height: 42px;
       padding: 9px 16px;
       border-radius: var(--pill);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.075);
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      transition: transform 0.12s ease, background 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.12s var(--ease-out), background 0.16s var(--ease-out), border-color 0.16s var(--ease-out), opacity 0.16s var(--ease-out);
     }
 
     .btn:active { transform: scale(0.97); }
-    .btn:hover { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.26); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.22); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .btn-primary {
-      background: linear-gradient(135deg, rgba(92, 225, 255, 0.92), rgba(56, 189, 248, 0.78));
-      border-color: rgba(165, 243, 252, 0.65);
-      color: #031522;
+      background: #F4F6FA;
+      border-color: rgba(255, 255, 255, 0.92);
+      color: #090B10;
       font-weight: 700;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 22px rgba(92, 225, 255, 0.28);
+      box-shadow: inset 0 1px 0 #FFFFFF, 0 4px 14px rgba(0, 0, 0, 0.34);
     }
-    .btn-primary:hover { background: linear-gradient(135deg, #74E7FF, #5CE1FF); }
+    .btn-primary:hover { background: #FFFFFF; }
 
     .btn-emerald {
-      background: linear-gradient(135deg, rgba(52, 211, 153, 0.92), rgba(16, 185, 129, 0.80));
-      border-color: rgba(167, 243, 208, 0.6);
-      color: #032117;
+      background: #30D158;
+      border-color: rgba(48, 209, 88, 0.85);
+      color: #041B0B;
       font-weight: 700;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 22px rgba(52, 211, 153, 0.25);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.28);
     }
 
     .btn-danger {
@@ -495,11 +483,11 @@
     }
 
     .reminder-banner {
-      padding: 16px;
+      padding: 15px 16px;
       border-radius: var(--radius-lg);
-      background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(92, 225, 255, 0.14));
-      border: 1px solid rgba(165, 180, 252, 0.45);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 0 28px rgba(99, 102, 241, 0.26);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: var(--glass-highlight), var(--glass-shadow);
     }
 
     .reminder-strip {
@@ -507,10 +495,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 11px;
-      border-radius: 13px;
-      background: rgba(99, 102, 241, 0.10);
-      border: 1px solid rgba(165, 180, 252, 0.22);
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .btn-block { width: 100%; }
@@ -543,14 +531,14 @@
       min-height: 42px;
       padding: 9px 12px;
       border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(6, 10, 22, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.045);
       color: var(--text);
       font-size: 14.5px;
       color-scheme: dark;
       outline: none;
       font-variant-numeric: tabular-nums;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s var(--ease-out), box-shadow 0.15s var(--ease-out), background 0.15s var(--ease-out);
     }
 
     input[type="number"]::-webkit-outer-spin-button,
@@ -565,7 +553,7 @@
 
     .input:focus, .select:focus, .textarea:focus, .glass-select-btn:focus-visible {
       border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(92, 225, 255, 0.18);
+      box-shadow: 0 0 0 3px rgba(100, 210, 255, 0.25);
     }
 
     .native-select-hidden {
@@ -589,9 +577,9 @@
       min-height: 42px;
       padding: 9px 12px;
       border-radius: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(8, 13, 28, 0.62));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 14px rgba(0, 0, 0, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.048);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
       color: var(--text);
       font-size: 14px;
       font-weight: 600;
@@ -599,7 +587,7 @@
       cursor: pointer;
       touch-action: manipulation;
       outline: none;
-      transition: transform 0.12s ease, border-color 0.16s ease, background 0.16s ease;
+      transition: transform 0.12s var(--ease-out), border-color 0.16s var(--ease-out), background 0.16s var(--ease-out);
     }
 
     .glass-select-btn.input-sm {
@@ -675,9 +663,9 @@
     }
 
     .picker-option.selected {
-      background: linear-gradient(135deg, rgba(92, 225, 255, 0.18), rgba(52, 211, 153, 0.08));
-      border-color: var(--cyan-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 16px rgba(92, 225, 255, 0.16);
+      background: rgba(255, 255, 255, 0.11);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.22);
     }
 
     .picker-opt-main {
@@ -715,10 +703,10 @@
     }
 
     .picker-option.selected .picker-radio {
-      border-color: var(--cyan);
-      background: var(--cyan);
-      color: #031522;
-      box-shadow: 0 0 12px rgba(92, 225, 255, 0.55);
+      border-color: #F4F6FA;
+      background: #F4F6FA;
+      color: #090B10;
+      box-shadow: none;
     }
 
     .tpl-set-row {
@@ -793,37 +781,40 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    /* Rating pills (energy/intensity 1-5) */
+    /* Rating rail (energy/feel 1-5) */
     .rating-row {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.09);
     }
 
     .rating-btn {
-      min-height: 40px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(255, 255, 255, 0.05);
+      min-height: 38px;
+      border-radius: 11px;
+      border: 0;
+      background: transparent;
       color: var(--text-secondary);
-      font-weight: 700;
+      font-weight: 650;
       font-variant-numeric: tabular-nums;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.12s var(--ease-out), background 0.16s var(--ease-out), color 0.16s var(--ease-out);
     }
 
     .rating-btn:active { transform: scale(0.95); }
     .rating-btn.active {
-      background: var(--cyan-soft);
-      border-color: var(--cyan-border);
-      color: var(--cyan);
-      box-shadow: 0 0 14px rgba(92, 225, 255, 0.22);
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
     }
 
     /* Charge Hero Ring */
     .hero-card {
-      padding: 20px 16px 16px;
+      padding: 22px 16px 18px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -831,63 +822,55 @@
       overflow: hidden;
     }
 
-    .hero-card::before {
-      content: "";
-      position: absolute;
-      inset: -40% -20% auto -20%;
-      height: 190px;
-      background: radial-gradient(ellipse at center, rgba(92, 225, 255, 0.16), transparent 68%);
-      pointer-events: none;
-    }
-
     .ring-wrap {
       position: relative;
-      width: 214px;
-      height: 214px;
-      margin: 2px auto 12px;
+      width: 210px;
+      height: 210px;
+      margin: 2px auto 16px;
       display: grid;
       place-items: center;
     }
 
     .ring-svg {
-      width: 214px;
-      height: 214px;
+      width: 210px;
+      height: 210px;
       transform: rotate(-90deg);
       overflow: visible;
     }
 
     .ring-progress {
-      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
+      transition: stroke-dashoffset 0.7s var(--ease-out), stroke 0.35s var(--ease-out);
     }
 
     .ring-center {
       position: absolute;
-      inset: 28px;
+      inset: 26px;
       border-radius: 50%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02) 70%);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.032);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.20);
     }
 
     .ring-kicker {
       font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
+      font-weight: 600;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-secondary);
+      color: var(--text-muted);
     }
 
     .ring-value {
-      font-size: 48px;
-      line-height: 1.05;
-      font-weight: 800;
-      letter-spacing: -0.04em;
+      font-size: 52px;
+      line-height: 1.02;
+      font-weight: 700;
+      letter-spacing: -0.045em;
       font-variant-numeric: tabular-nums;
-      margin: 2px 0;
+      color: var(--text);
+      margin: 3px 0 4px;
     }
 
     .ring-label {
@@ -899,22 +882,29 @@
       width: 100%;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 0;
+      padding: 12px 0;
+      margin-bottom: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .metric-box {
-      padding: 10px 8px;
-      border-radius: 16px;
-      background: rgba(255, 255, 255, 0.045);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      padding: 2px 8px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
       text-align: center;
+    }
+
+    .metric-box:not(:first-child) {
+      border-left: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     .metric-box-label {
       font-size: 11px;
       color: var(--text-muted);
-      margin-bottom: 2px;
+      margin-bottom: 3px;
     }
 
     .metric-box-val {
@@ -960,11 +950,11 @@
       margin-top: 2px;
     }
 
-    /* List items (NO backdrop-filter inside long lists for smooth Android WebView) */
+    /* List items (clean hairline-separated rows, NO backdrop-filter inside long lists) */
     .log-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 0;
     }
 
     .log-item {
@@ -972,11 +962,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 9px 12px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 10px 2px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
+    .log-item:first-child { border-top: 0; }
 
     .log-item-main { min-width: 0; flex: 1; }
     .log-item-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1036,23 +1028,23 @@
     .tabbar {
       pointer-events: auto;
       width: 100%;
-      max-width: 496px;
+      max-width: 400px;
       height: var(--tabbar-h);
-      padding: 6px;
+      padding: 5px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
+      gap: 3px;
       border-radius: var(--pill);
-      background: rgba(12, 18, 34, 0.90);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 14px 36px rgba(0, 0, 0, 0.56);
+      background: rgba(20, 22, 28, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30), 0 18px 44px rgba(0, 0, 0, 0.62);
     }
 
     @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
       .tabbar {
-        background: rgba(14, 22, 42, 0.62);
-        -webkit-backdrop-filter: blur(24px) saturate(180%);
-        backdrop-filter: blur(24px) saturate(180%);
+        background: rgba(22, 24, 31, 0.68);
+        -webkit-backdrop-filter: blur(32px) saturate(195%);
+        backdrop-filter: blur(32px) saturate(195%);
       }
     }
 
@@ -1070,16 +1062,16 @@
       font-weight: 600;
       cursor: pointer;
       touch-action: manipulation;
-      transition: transform 0.12s ease, background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.12s var(--ease-out), background 0.18s var(--ease-out), color 0.18s var(--ease-out);
     }
 
     .tab-btn:active { transform: scale(0.95); }
     .tab-btn svg { width: 20px; height: 20px; }
 
     .tab-btn.active {
-      color: var(--cyan);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(92, 225, 255, 0.12));
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 0 18px rgba(92, 225, 255, 0.22);
+      color: #FFFFFF;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.30);
     }
 
     /* Muscle Map */
@@ -1088,11 +1080,10 @@
       padding: 14px 6px 10px;
       border-radius: 20px;
       background:
-        radial-gradient(circle at 28% 32%, rgba(92, 225, 255, 0.08), transparent 55%),
-        radial-gradient(circle at 72% 68%, rgba(52, 211, 153, 0.06), transparent 55%),
-        rgba(4, 8, 18, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 255, 255, 0.045), transparent 68%),
+        rgba(8, 10, 15, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.10);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
@@ -1276,10 +1267,10 @@
 
     .set-check:active { transform: scale(0.92); }
     .set-check.checked {
-      background: linear-gradient(135deg, #34D399, #10B981);
-      border-color: #A7F3D0;
-      color: #032117;
-      box-shadow: 0 0 12px rgba(52, 211, 153, 0.42);
+      background: #30D158;
+      border-color: #30D158;
+      color: #041B0B;
+      box-shadow: none;
     }
 
     .set-head {
@@ -1297,10 +1288,10 @@
     .chart-box {
       width: 100%;
       overflow: hidden;
-      border-radius: 16px;
-      background: rgba(4, 8, 18, 0.52);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 8px 6px;
+      border-radius: 0;
+      background: transparent;
+      border: 0;
+      padding: 4px 0 2px;
     }
 
     .chart-svg {
@@ -1337,7 +1328,7 @@
       border-radius: 28px 28px 0 0;
       padding-bottom: max(16px, var(--safe-bottom));
       overflow: hidden;
-      animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      animation: sheetUp 0.22s var(--ease-out);
     }
 
     .overlay.center .sheet {
@@ -1346,8 +1337,8 @@
     }
 
     @keyframes sheetUp {
-      from { opacity: 0; transform: translate3d(0, 28px, 0); }
-      to { opacity: 1; transform: translate3d(0, 0, 0); }
+      from { opacity: 0; transform: translate3d(0, 22px, 0); }
+      to { opacity: 1; transform: none; }
     }
 
     .sheet-handle {
@@ -1872,145 +1863,190 @@
 
     function createDefaultExerciseCatalog() {
       return [
-        // Грудь (с альтернативами)
-        { id: 'bench_press', name: 'Жим штанги лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'incline_barbell_press', name: 'Жим штанги на наклонной скамье', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'decline_barbell_press', name: 'Жим штанги головой вниз', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'] },
-        { id: 'db_bench_press', name: 'Жим гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'incline_db_press', name: 'Жим гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'smith_bench_press', name: 'Жим в Смите лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'smith_incline_press', name: 'Жим в Смите на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'hammer_chest_press', name: 'Жим в хаммере (рычажный от груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'hammer_incline_press', name: 'Жим в хаммере на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'machine_chest_press', name: 'Жим в тренажёре сидя (Chest Press)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
-        { id: 'push_ups', name: 'Отжимания от пола', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps', 'abs'] },
-        { id: 'cable_fly', name: 'Сведения в кроссовере', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'low_cable_fly', name: 'Кроссовер снизу вверх (верх груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'db_fly', name: 'Разведения гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'incline_db_fly', name: 'Разведения гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'db_pullover', name: 'Пуловер с гантелью', type: 'strength', primary: ['chest', 'lats'], secondary: ['triceps', 'abs'] },
-        { id: 'pec_deck', name: 'Бабочка (тренажёр)', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'dips_chest', name: 'Отжимания на брусьях', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], bodyweight: true },
-        { id: 'gravitron_dips', name: 'Отжимания на брусьях в гравитроне', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'] },
+        // Грудь (с альтернативами; доли в muscles честно дают 100%)
+        { id: 'bench_press', name: 'Жим штанги лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 60, front_delts: 20, triceps: 20 } },
+        { id: 'incline_barbell_press', name: 'Жим штанги на наклонной скамье', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 55, front_delts: 25, triceps: 20 } },
+        { id: 'decline_barbell_press', name: 'Жим штанги головой вниз', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], muscles: { chest: 65, triceps: 20, front_delts: 15 } },
+        { id: 'db_bench_press', name: 'Жим гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 60, front_delts: 20, triceps: 20 } },
+        { id: 'incline_db_press', name: 'Жим гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 55, front_delts: 25, triceps: 20 } },
+        { id: 'smith_bench_press', name: 'Жим в Смите лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 60, front_delts: 20, triceps: 20 } },
+        { id: 'smith_incline_press', name: 'Жим в Смите на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 55, front_delts: 25, triceps: 20 } },
+        { id: 'hammer_chest_press', name: 'Жим в хаммере (рычажный от груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 60, front_delts: 20, triceps: 20 } },
+        { id: 'hammer_incline_press', name: 'Жим в хаммере на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 55, front_delts: 25, triceps: 20 } },
+        { id: 'machine_chest_press', name: 'Жим в тренажёре сидя (Chest Press)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'], muscles: { chest: 60, front_delts: 20, triceps: 20 } },
+        { id: 'push_ups', name: 'Отжимания от пола', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts', 'abs'], muscles: { chest: 55, triceps: 20, front_delts: 15, abs: 10 } },
+        { id: 'cable_fly', name: 'Сведения в кроссовере', type: 'strength', primary: ['chest'], secondary: ['front_delts'], muscles: { chest: 85, front_delts: 15 } },
+        { id: 'low_cable_fly', name: 'Кроссовер снизу вверх (верх груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts'], muscles: { chest: 85, front_delts: 15 } },
+        { id: 'db_fly', name: 'Разведения гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts'], muscles: { chest: 85, front_delts: 15 } },
+        { id: 'incline_db_fly', name: 'Разведения гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts'], muscles: { chest: 85, front_delts: 15 } },
+        { id: 'db_pullover', name: 'Пуловер с гантелью', type: 'strength', primary: ['chest', 'lats'], secondary: ['triceps', 'abs'], muscles: { chest: 45, lats: 40, triceps: 10, abs: 5 } },
+        { id: 'pec_deck', name: 'Бабочка (тренажёр)', type: 'strength', primary: ['chest'], secondary: ['front_delts'], muscles: { chest: 85, front_delts: 15 } },
+        { id: 'dips_chest', name: 'Отжимания на брусьях', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], muscles: { chest: 50, triceps: 30, front_delts: 20 }, bodyweight: true },
+        { id: 'gravitron_dips', name: 'Отжимания на брусьях в гравитроне', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], muscles: { chest: 50, triceps: 30, front_delts: 20 } },
 
         // Плечи
-        { id: 'ohp_barbell', name: 'Армейский жим стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'] },
-        { id: 'db_shoulder_press', name: 'Жим гантелей сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
-        { id: 'db_shoulder_press_standing', name: 'Жим гантелей стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'] },
-        { id: 'machine_shoulder_press', name: 'Тренажёр жим на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
-        { id: 'hammer_shoulder_press', name: 'Жим в хаммере на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
-        { id: 'smith_shoulder_press', name: 'Жим в Смите сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
-        { id: 'arnold_press', name: 'Жим Арнольда', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
-        { id: 'front_raise_db', name: 'Подъём гантелей перед собой', type: 'strength', primary: ['front_delts'], secondary: ['side_delts'] },
-        { id: 'front_raise_plate', name: 'Подъём блина перед собой', type: 'strength', primary: ['front_delts'], secondary: ['forearms'] },
-        { id: 'lateral_raise', name: 'Махи гантелями в стороны', type: 'strength', primary: ['side_delts'], secondary: ['front_delts', 'forearms'] },
-        { id: 'machine_lateral_raise', name: 'Махи в сторону в тренажёре', type: 'strength', primary: ['side_delts'], secondary: ['forearms'] },
-        { id: 'one_arm_lateral_raise', name: 'Махи в сторону одной рукой с гантелью', type: 'strength', primary: ['side_delts'], secondary: ['forearms', 'abs'] },
-        { id: 'cable_lateral_raise', name: 'Отведения в сторону в блоке', type: 'strength', primary: ['side_delts'], secondary: ['forearms'] },
-        { id: 'upright_row_wide', name: 'Тяга к подбородку широким хватом', type: 'strength', primary: ['side_delts'], secondary: ['rear_delts', 'biceps', 'forearms'] },
-        { id: 'face_pull', name: 'Тяга каната к лицу (Face Pull)', type: 'strength', primary: ['rear_delts'], secondary: ['lats', 'forearms'] },
-        { id: 'reverse_pec_deck', name: 'Разведения в тренажёре на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lats'] },
-        { id: 'bent_over_fly', name: 'Махи в наклоне на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lower_back', 'lats'] },
-        { id: 'cable_rear_delt_fly', name: 'Отведения на заднюю дельту в кроссовере', type: 'strength', primary: ['rear_delts'], secondary: ['lats'] },
+        { id: 'ohp_barbell', name: 'Армейский жим стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'], muscles: { front_delts: 45, side_delts: 25, triceps: 20, abs: 10 } },
+        { id: 'db_shoulder_press', name: 'Жим гантелей сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'db_shoulder_press_standing', name: 'Жим гантелей стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'], muscles: { front_delts: 45, side_delts: 25, triceps: 20, abs: 10 } },
+        { id: 'machine_shoulder_press', name: 'Тренажёр жим на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'hammer_shoulder_press', name: 'Жим в хаммере на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'smith_shoulder_press', name: 'Жим в Смите сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'arnold_press', name: 'Жим Арнольда', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'front_raise_db', name: 'Подъём гантелей перед собой', type: 'strength', primary: ['front_delts'], secondary: ['side_delts'], muscles: { front_delts: 80, side_delts: 20 } },
+        { id: 'front_raise_plate', name: 'Подъём блина перед собой', type: 'strength', primary: ['front_delts'], secondary: ['forearms'], muscles: { front_delts: 85, forearms: 15 } },
+        { id: 'lateral_raise', name: 'Махи гантелями в стороны', type: 'strength', primary: ['side_delts'], secondary: ['front_delts', 'forearms'], muscles: { side_delts: 80, front_delts: 10, forearms: 10 } },
+        { id: 'machine_lateral_raise', name: 'Махи в сторону в тренажёре', type: 'strength', primary: ['side_delts'], secondary: ['forearms'], muscles: { side_delts: 90, forearms: 10 } },
+        { id: 'one_arm_lateral_raise', name: 'Махи в сторону одной рукой с гантелью', type: 'strength', primary: ['side_delts'], secondary: ['forearms', 'abs'], muscles: { side_delts: 80, forearms: 10, abs: 10 } },
+        { id: 'cable_lateral_raise', name: 'Отведения в сторону в блоке', type: 'strength', primary: ['side_delts'], secondary: ['forearms'], muscles: { side_delts: 90, forearms: 10 } },
+        { id: 'upright_row_wide', name: 'Тяга к подбородку широким хватом', type: 'strength', primary: ['side_delts'], secondary: ['rear_delts', 'biceps', 'forearms'], muscles: { side_delts: 55, rear_delts: 15, biceps: 15, forearms: 15 } },
+        { id: 'face_pull', name: 'Тяга каната к лицу (Face Pull)', type: 'strength', primary: ['rear_delts'], secondary: ['lats', 'forearms'], muscles: { rear_delts: 65, lats: 25, forearms: 10 } },
+        { id: 'reverse_pec_deck', name: 'Разведения в тренажёре на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lats'], muscles: { rear_delts: 80, lats: 20 } },
+        { id: 'bent_over_fly', name: 'Махи в наклоне на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lats', 'lower_back'], muscles: { rear_delts: 70, lats: 15, lower_back: 15 } },
+        { id: 'cable_rear_delt_fly', name: 'Отведения на заднюю дельту в кроссовере', type: 'strength', primary: ['rear_delts'], secondary: ['lats'], muscles: { rear_delts: 80, lats: 20 } },
 
         // Спина и поясница
-        { id: 'pull_ups', name: 'Подтягивания широким хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], bodyweight: true },
-        { id: 'chin_ups', name: 'Подтягивания обратным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], bodyweight: true },
-        { id: 'neutral_pull_ups', name: 'Подтягивания нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], bodyweight: true },
-        { id: 'gravitron_pull_ups', name: 'Гравитрон (подтягивания с противовесом)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 'lat_pulldown', name: 'Тяга верхнего блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 'lat_pulldown_close', name: 'Тяга верхнего блока узким / нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'] },
-        { id: 'lat_pulldown_one_arm', name: 'Тяга верхнего блока одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms', 'abs'] },
-        { id: 'straight_arm_pulldown', name: 'Пуловер в верхнем блоке прямыми руками', type: 'strength', primary: ['lats'], secondary: ['triceps', 'abs'] },
-        { id: 'hammer_high_row', name: 'Тяга в хаммере (верхняя рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 'hammer_low_row', name: 'Тяга в хаммере (горизонтальная рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 't_bar_row', name: 'Тяга Т-грифа', type: 'strength', primary: ['lats'], secondary: ['lower_back', 'biceps', 'rear_delts', 'forearms'] },
-        { id: 'barbell_row', name: 'Тяга штанги в наклоне', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'rear_delts', 'forearms'] },
-        { id: 'pendlay_row', name: 'Тяга штанги обратным хватом (Йейтса)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'forearms'] },
-        { id: 'seated_cable_row', name: 'Тяга горизонтального блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 'chest_supported_row', name: 'Тяга в тренажёре с упором в грудь', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
-        { id: 'db_one_arm_row', name: 'Тяга гантели одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms', 'abs'] },
-        { id: 'shrugs_barbell', name: 'Шраги со штангой (трапеции)', type: 'strength', primary: ['lats'], secondary: ['forearms'] },
-        { id: 'shrugs_db', name: 'Шраги с гантелями / в тренажёре', type: 'strength', primary: ['lats'], secondary: ['forearms'] },
-        { id: 'deadlift', name: 'Становая тяга классическая', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings', 'quads', 'lats', 'forearms'] },
-        { id: 'back_extension', name: 'Гиперэкстензия', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'back_extension_machine', name: 'Разгибание спины в тренажёре', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'good_morning', name: 'Наклоны со штангой (Good Morning)', type: 'strength', primary: ['lower_back'], secondary: ['hamstrings', 'glutes'] },
+        { id: 'pull_ups', name: 'Подтягивания широким хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 }, bodyweight: true },
+        { id: 'chin_ups', name: 'Подтягивания обратным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], muscles: { lats: 55, biceps: 35, forearms: 10 }, bodyweight: true },
+        { id: 'neutral_pull_ups', name: 'Подтягивания нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], muscles: { lats: 60, biceps: 30, forearms: 10 }, bodyweight: true },
+        { id: 'gravitron_pull_ups', name: 'Гравитрон (подтягивания с противовесом)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 'lat_pulldown', name: 'Тяга верхнего блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 'lat_pulldown_close', name: 'Тяга верхнего блока узким / нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], muscles: { lats: 60, biceps: 30, forearms: 10 } },
+        { id: 'lat_pulldown_one_arm', name: 'Тяга верхнего блока одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms', 'abs'], muscles: { lats: 60, biceps: 20, forearms: 10, abs: 10 } },
+        { id: 'straight_arm_pulldown', name: 'Пуловер в верхнем блоке прямыми руками', type: 'strength', primary: ['lats'], secondary: ['triceps', 'abs'], muscles: { lats: 75, triceps: 15, abs: 10 } },
+        { id: 'hammer_high_row', name: 'Тяга в хаммере (верхняя рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 'hammer_low_row', name: 'Тяга в хаммере (горизонтальная рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 't_bar_row', name: 'Тяга Т-грифа', type: 'strength', primary: ['lats'], secondary: ['lower_back', 'biceps', 'rear_delts', 'forearms'], muscles: { lats: 50, lower_back: 20, biceps: 15, rear_delts: 10, forearms: 5 } },
+        { id: 'barbell_row', name: 'Тяга штанги в наклоне', type: 'strength', primary: ['lats'], secondary: ['lower_back', 'biceps', 'rear_delts', 'forearms'], muscles: { lats: 50, lower_back: 20, biceps: 15, rear_delts: 10, forearms: 5 } },
+        { id: 'pendlay_row', name: 'Тяга штанги обратным хватом (Йейтса)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'forearms'], muscles: { lats: 50, biceps: 25, lower_back: 15, forearms: 10 } },
+        { id: 'seated_cable_row', name: 'Тяга горизонтального блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 'chest_supported_row', name: 'Тяга в тренажёре с упором в грудь', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], muscles: { lats: 60, biceps: 20, rear_delts: 10, forearms: 10 } },
+        { id: 'db_one_arm_row', name: 'Тяга гантели одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms', 'abs'], muscles: { lats: 55, biceps: 20, rear_delts: 10, forearms: 10, abs: 5 } },
+        { id: 'shrugs_barbell', name: 'Шраги со штангой (трапеции)', type: 'strength', primary: ['lats'], secondary: ['forearms'], muscles: { lats: 80, forearms: 20 } },
+        { id: 'shrugs_db', name: 'Шраги с гантелями / в тренажёре', type: 'strength', primary: ['lats'], secondary: ['forearms'], muscles: { lats: 80, forearms: 20 } },
+        { id: 'deadlift', name: 'Становая тяга классическая', type: 'strength', primary: ['lower_back', 'glutes', 'hamstrings'], secondary: ['quads', 'lats', 'forearms'], muscles: { lower_back: 25, glutes: 25, hamstrings: 25, quads: 10, lats: 10, forearms: 5 } },
+        { id: 'back_extension', name: 'Гиперэкстензия', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
+        { id: 'back_extension_machine', name: 'Разгибание спины в тренажёре', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
+        { id: 'good_morning', name: 'Наклоны со штангой (Good Morning)', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
 
         // Руки
-        { id: 'preacher_curl_machine', name: 'Скамья Скотта (тренажёр на бицепс)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'preacher_curl_ez', name: 'Сгибания на скамье Скотта (EZ-гриф)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'barbell_curl', name: 'Подъём штанги на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'ez_bar_curl', name: 'Изогнутый гриф на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'hammer_curl', name: 'Молотки с гантелями', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'db_curl_standing', name: 'Сгибания с гантелями стоя / сидя (супинация)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'incline_db_curl', name: 'Подъём гантелей на наклонной', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'cable_bicep_curl', name: 'Сгибания на бицепс в кроссовере (нижний блок)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'concentration_curl', name: 'Концентрированный подъём гантели на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'spider_curl', name: 'Паучьи сгибания (Spider Curl)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
-        { id: 'reverse_barbell_curl', name: 'Подъём штанги обратным хватом', type: 'strength', primary: ['forearms', 'biceps'], secondary: [] },
-        { id: 'triceps_pushdown', name: 'Разгибания на трицепс в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
-        { id: 'triceps_rope_pushdown', name: 'Разгибания на трицепс с канатом', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
-        { id: 'triceps_one_arm_cable', name: 'Разгибания на трицепс одной рукой в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
-        { id: 'triceps_machine', name: 'Тренажёр на трицепс (сидя / Dips)', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'] },
-        { id: 'close_grip_bench', name: 'Жим штанги узким хватом', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'] },
-        { id: 'skull_crusher', name: 'Французский жим лёжа', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
-        { id: 'overhead_triceps', name: 'Разгибания гантели из-за головы', type: 'strength', primary: ['triceps'], secondary: ['abs'] },
-        { id: 'cable_overhead_triceps', name: 'Разгибания из-за головы в блоке (канат)', type: 'strength', primary: ['triceps'], secondary: ['abs'] },
-        { id: 'wrist_curl', name: 'Сгибания кистей со штангой', type: 'strength', primary: ['forearms'], secondary: [] },
-        { id: 'reverse_wrist_curl', name: 'Разгибания кистей обратным хватом', type: 'strength', primary: ['forearms'], secondary: [] },
-        { id: 'farmers_walk', name: 'Прогулка фермера', type: 'strength', primary: ['forearms'], secondary: ['abs', 'lower_back', 'calves'] },
+        { id: 'preacher_curl_machine', name: 'Скамья Скотта (тренажёр на бицепс)', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 90, forearms: 10 } },
+        { id: 'preacher_curl_ez', name: 'Сгибания на скамье Скотта (EZ-гриф)', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 90, forearms: 10 } },
+        { id: 'barbell_curl', name: 'Подъём штанги на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 85, forearms: 15 } },
+        { id: 'ez_bar_curl', name: 'Изогнутый гриф на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 85, forearms: 15 } },
+        { id: 'hammer_curl', name: 'Молотки с гантелями', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 70, forearms: 30 } },
+        { id: 'db_curl_standing', name: 'Сгибания с гантелями стоя / сидя (супинация)', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 85, forearms: 15 } },
+        { id: 'incline_db_curl', name: 'Подъём гантелей на наклонной', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 85, forearms: 15 } },
+        { id: 'cable_bicep_curl', name: 'Сгибания на бицепс в кроссовере (нижний блок)', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 85, forearms: 15 } },
+        { id: 'concentration_curl', name: 'Концентрированный подъём гантели на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 90, forearms: 10 } },
+        { id: 'spider_curl', name: 'Паучьи сгибания (Spider Curl)', type: 'strength', primary: ['biceps'], secondary: ['forearms'], muscles: { biceps: 90, forearms: 10 } },
+        { id: 'reverse_barbell_curl', name: 'Подъём штанги обратным хватом', type: 'strength', primary: ['forearms', 'biceps'], secondary: [], muscles: { forearms: 60, biceps: 40 } },
+        { id: 'triceps_pushdown', name: 'Разгибания на трицепс в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'], muscles: { triceps: 90, forearms: 10 } },
+        { id: 'triceps_rope_pushdown', name: 'Разгибания на трицепс с канатом', type: 'strength', primary: ['triceps'], secondary: ['forearms'], muscles: { triceps: 90, forearms: 10 } },
+        { id: 'triceps_one_arm_cable', name: 'Разгибания на трицепс одной рукой в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'], muscles: { triceps: 90, forearms: 10 } },
+        { id: 'triceps_machine', name: 'Тренажёр на трицепс (сидя / Dips)', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'], muscles: { triceps: 70, chest: 15, front_delts: 15 } },
+        { id: 'close_grip_bench', name: 'Жим штанги узким хватом', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'], muscles: { triceps: 55, chest: 30, front_delts: 15 } },
+        { id: 'skull_crusher', name: 'Французский жим лёжа', type: 'strength', primary: ['triceps'], secondary: ['forearms'], muscles: { triceps: 90, forearms: 10 } },
+        { id: 'overhead_triceps', name: 'Разгибания гантели из-за головы', type: 'strength', primary: ['triceps'], secondary: ['abs'], muscles: { triceps: 90, abs: 10 } },
+        { id: 'cable_overhead_triceps', name: 'Разгибания из-за головы в блоке (канат)', type: 'strength', primary: ['triceps'], secondary: ['abs'], muscles: { triceps: 90, abs: 10 } },
+        { id: 'wrist_curl', name: 'Сгибания кистей со штангой', type: 'strength', primary: ['forearms'], secondary: [], muscles: { forearms: 100 } },
+        { id: 'reverse_wrist_curl', name: 'Разгибания кистей обратным хватом', type: 'strength', primary: ['forearms'], secondary: [], muscles: { forearms: 100 } },
+        { id: 'farmers_walk', name: 'Прогулка фермера', type: 'strength', primary: ['forearms'], secondary: ['abs', 'lower_back', 'calves'], muscles: { forearms: 55, abs: 15, lower_back: 15, calves: 15 } },
 
         // Кор / пресс
-        { id: 'hanging_leg_raise', name: 'Подъём ног в висе', type: 'strength', primary: ['abs'], secondary: ['forearms'] },
-        { id: 'captain_chair_raise', name: 'Подъём коленей на брусьях с упором', type: 'strength', primary: ['abs'], secondary: ['forearms'] },
-        { id: 'cable_crunch', name: 'Скручивания в блоке', type: 'strength', primary: ['abs'], secondary: [] },
-        { id: 'ab_crunch_machine', name: 'Скручивания в тренажёре (сидя)', type: 'strength', primary: ['abs'], secondary: [] },
-        { id: 'roman_chair_situp', name: 'Скручивания на римском стуле', type: 'strength', primary: ['abs'], secondary: ['lower_back'] },
-        { id: 'russian_twist', name: 'Русский твист с весом', type: 'strength', primary: ['abs'], secondary: [] },
-        { id: 'plank', name: 'Планка', type: 'strength', primary: ['abs'], secondary: ['lower_back', 'front_delts'] },
-        { id: 'ab_wheel', name: 'Ролик для пресса', type: 'strength', primary: ['abs'], secondary: ['lats', 'front_delts'] },
+        { id: 'hanging_leg_raise', name: 'Подъём ног в висе', type: 'strength', primary: ['abs'], secondary: ['forearms'], muscles: { abs: 80, forearms: 20 } },
+        { id: 'captain_chair_raise', name: 'Подъём коленей на брусьях с упором', type: 'strength', primary: ['abs'], secondary: [], muscles: { abs: 100 } },
+        { id: 'cable_crunch', name: 'Скручивания в блоке', type: 'strength', primary: ['abs'], secondary: [], muscles: { abs: 100 } },
+        { id: 'ab_crunch_machine', name: 'Скручивания в тренажёре (сидя)', type: 'strength', primary: ['abs'], secondary: [], muscles: { abs: 100 } },
+        { id: 'roman_chair_situp', name: 'Скручивания на римском стуле', type: 'strength', primary: ['abs'], secondary: ['lower_back'], muscles: { abs: 80, lower_back: 20 } },
+        { id: 'russian_twist', name: 'Русский твист с весом', type: 'strength', primary: ['abs'], secondary: [], muscles: { abs: 100 } },
+        { id: 'plank', name: 'Планка', type: 'strength', primary: ['abs'], secondary: ['lower_back', 'front_delts'], muscles: { abs: 65, lower_back: 20, front_delts: 15 } },
+        { id: 'ab_wheel', name: 'Ролик для пресса', type: 'strength', primary: ['abs'], secondary: ['lats', 'front_delts'], muscles: { abs: 65, lats: 20, front_delts: 15 } },
 
         // Ноги
-        { id: 'back_squat', name: 'Приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'lower_back', 'abs', 'hamstrings'] },
-        { id: 'front_squat', name: 'Фронтальные приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs', 'lower_back'] },
-        { id: 'hack_squat', name: 'Гакк-приседания (тренажёр Hack Squat)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'smith_squat', name: 'Приседания в тренажёре Смита', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'leg_press', name: 'Жим ногами под 45° (платформа)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'seated_leg_press', name: 'Жим ногами в тренажёре сидя', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
-        { id: 'db_lunges', name: 'Выпады с гантелями', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'] },
-        { id: 'bulgarian_split_squat', name: 'Болгарские сплит-приседания', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'] },
-        { id: 'goblet_squat', name: 'Гоблет-приседания с гантелью', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs'] },
-        { id: 'leg_extension', name: 'Разгибания ног сидя', type: 'strength', primary: ['quads'], secondary: [] },
-        { id: 'rdl', name: 'Румынская тяга', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'] },
-        { id: 'sumo_deadlift', name: 'Становая тяга сумо', type: 'strength', primary: ['glutes', 'hamstrings'], secondary: ['quads', 'lower_back', 'forearms'] },
-        { id: 'leg_curl', name: 'Сгибания ног лёжа', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
-        { id: 'seated_leg_curl', name: 'Сгибания ног сидя в тренажёре', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
-        { id: 'standing_leg_curl', name: 'Сгибания ног стоя (по одной)', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
-        { id: 'stiff_db_deadlift', name: 'Тяга гантелей на прямых ногах', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'] },
-        { id: 'hip_thrust', name: 'Ягодичный мост со штангой', type: 'strength', primary: ['glutes'], secondary: ['hamstrings', 'lower_back'] },
-        { id: 'hip_thrust_machine', name: 'Ягодичный мост в тренажёре', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
-        { id: 'hip_abduction_machine', name: 'Отведение ног в тренажёре', type: 'strength', primary: ['glutes'], secondary: [] },
-        { id: 'hip_adduction_machine', name: 'Приведение ног в тренажёре', type: 'strength', primary: ['quads'], secondary: ['glutes'] },
-        { id: 'cable_glute_kickback', name: 'Отведение ноги назад в кроссовере', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
-        { id: 'glute_bridge_db', name: 'Ягодичный мост с гантелью', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
-        { id: 'standing_calf_raise', name: 'Подъём на носки стоя', type: 'strength', primary: ['calves'], secondary: [] },
-        { id: 'seated_calf_raise', name: 'Подъём на носки сидя', type: 'strength', primary: ['calves'], secondary: [] },
-        { id: 'calf_machine', name: 'Тренажёр на икры', type: 'strength', primary: ['calves'], secondary: [] },
-        { id: 'leg_press_calf_raise', name: 'Жим носками в тренажёре для жима ногами', type: 'strength', primary: ['calves'], secondary: [] },
+        { id: 'back_squat', name: 'Приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'lower_back', 'abs'], muscles: { quads: 45, glutes: 25, hamstrings: 15, lower_back: 10, abs: 5 } },
+        { id: 'front_squat', name: 'Фронтальные приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs', 'lower_back'], muscles: { quads: 55, glutes: 20, abs: 15, lower_back: 10 } },
+        { id: 'hack_squat', name: 'Гакк-приседания (тренажёр Hack Squat)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'], muscles: { quads: 60, glutes: 25, hamstrings: 15 } },
+        { id: 'smith_squat', name: 'Приседания в тренажёре Смита', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'], muscles: { quads: 60, glutes: 25, hamstrings: 15 } },
+        { id: 'leg_press', name: 'Жим ногами под 45° (платформа)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'], muscles: { quads: 60, glutes: 25, hamstrings: 15 } },
+        { id: 'seated_leg_press', name: 'Жим ногами в тренажёре сидя', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'], muscles: { quads: 60, glutes: 25, hamstrings: 15 } },
+        { id: 'db_lunges', name: 'Выпады с гантелями', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'], muscles: { quads: 50, glutes: 30, hamstrings: 15, abs: 5 } },
+        { id: 'bulgarian_split_squat', name: 'Болгарские сплит-приседания', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'], muscles: { quads: 50, glutes: 30, hamstrings: 15, abs: 5 } },
+        { id: 'goblet_squat', name: 'Гоблет-приседания с гантелью', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs'], muscles: { quads: 55, glutes: 30, abs: 15 } },
+        { id: 'leg_extension', name: 'Разгибания ног сидя', type: 'strength', primary: ['quads'], secondary: [], muscles: { quads: 100 } },
+        { id: 'rdl', name: 'Румынская тяга', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'], muscles: { hamstrings: 50, glutes: 25, lower_back: 15, forearms: 10 } },
+        { id: 'sumo_deadlift', name: 'Становая тяга сумо', type: 'strength', primary: ['glutes', 'hamstrings'], secondary: ['quads', 'lower_back', 'forearms'], muscles: { glutes: 30, hamstrings: 25, quads: 25, lower_back: 15, forearms: 5 } },
+        { id: 'leg_curl', name: 'Сгибания ног лёжа', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
+        { id: 'seated_leg_curl', name: 'Сгибания ног сидя в тренажёре', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
+        { id: 'standing_leg_curl', name: 'Сгибания ног стоя (по одной)', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
+        { id: 'stiff_db_deadlift', name: 'Тяга гантелей на прямых ногах', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'], muscles: { hamstrings: 50, glutes: 25, lower_back: 15, forearms: 10 } },
+        { id: 'hip_thrust', name: 'Ягодичный мост со штангой', type: 'strength', primary: ['glutes'], secondary: ['hamstrings', 'lower_back'], muscles: { glutes: 65, hamstrings: 25, lower_back: 10 } },
+        { id: 'hip_thrust_machine', name: 'Ягодичный мост в тренажёре', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'], muscles: { glutes: 75, hamstrings: 25 } },
+        { id: 'hip_abduction_machine', name: 'Отведение ног в тренажёре', type: 'strength', primary: ['glutes'], secondary: [], muscles: { glutes: 100 } },
+        { id: 'hip_adduction_machine', name: 'Приведение ног в тренажёре', type: 'strength', primary: ['quads'], secondary: ['glutes'], muscles: { quads: 80, glutes: 20 } },
+        { id: 'cable_glute_kickback', name: 'Отведение ноги назад в кроссовере', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'], muscles: { glutes: 75, hamstrings: 25 } },
+        { id: 'glute_bridge_db', name: 'Ягодичный мост с гантелью', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'], muscles: { glutes: 75, hamstrings: 25 } },
+        { id: 'standing_calf_raise', name: 'Подъём на носки стоя', type: 'strength', primary: ['calves'], secondary: [], muscles: { calves: 100 } },
+        { id: 'seated_calf_raise', name: 'Подъём на носки сидя', type: 'strength', primary: ['calves'], secondary: [], muscles: { calves: 100 } },
+        { id: 'calf_machine', name: 'Тренажёр на икры', type: 'strength', primary: ['calves'], secondary: [], muscles: { calves: 100 } },
+        { id: 'leg_press_calf_raise', name: 'Жим носками в тренажёре для жима ногами', type: 'strength', primary: ['calves'], secondary: [], muscles: { calves: 100 } },
 
         // Бокс / кардио
-        { id: 'boxing_heavy_bag', name: 'Работа по мешку (бокс)', type: 'cardio', primary: ['front_delts', 'lats'], secondary: ['chest', 'triceps', 'abs', 'calves', 'forearms'] },
-        { id: 'boxing_shadow', name: 'Бой с тенью', type: 'cardio', primary: ['front_delts', 'calves'], secondary: ['side_delts', 'abs', 'quads'] },
-        { id: 'boxing_sparring', name: 'Спарринг / работа на лапах', type: 'cardio', primary: ['front_delts', 'quads'], secondary: ['lats', 'abs', 'calves', 'triceps'] },
-        { id: 'jump_rope', name: 'Скакалка', type: 'cardio', primary: ['calves'], secondary: ['quads', 'forearms', 'front_delts'] },
-        { id: 'running_tempo', name: 'Бег (темповой / интервальный)', type: 'cardio', primary: ['quads', 'calves'], secondary: ['hamstrings', 'glutes', 'abs'] },
-        { id: 'incline_treadmill', name: 'Дорожка (ходьба в горку)', type: 'cardio', primary: ['glutes', 'calves'], secondary: ['quads', 'hamstrings'] },
-        { id: 'elliptical', name: 'Эллипсоид (орбитрек)', type: 'cardio', primary: ['quads', 'glutes'], secondary: ['calves', 'front_delts'] },
-        { id: 'stationary_bike', name: 'Велотренажёр', type: 'cardio', primary: ['quads'], secondary: ['calves', 'hamstrings'] },
-        { id: 'stair_stepper', name: 'Степпер / лестница', type: 'cardio', primary: ['glutes', 'quads'], secondary: ['calves', 'hamstrings'] },
-        { id: 'rowing_cardio', name: 'Гребной тренажёр', type: 'cardio', primary: ['lats', 'quads'], secondary: ['hamstrings', 'biceps', 'lower_back', 'abs'] }
+        { id: 'boxing_heavy_bag', name: 'Работа по мешку (бокс)', type: 'cardio', primary: ['front_delts', 'lats'], secondary: ['chest', 'triceps', 'abs', 'calves', 'forearms'], muscles: { front_delts: 25, lats: 20, chest: 15, triceps: 15, abs: 10, calves: 10, forearms: 5 } },
+        { id: 'boxing_shadow', name: 'Бой с тенью', type: 'cardio', primary: ['front_delts', 'calves'], secondary: ['side_delts', 'abs', 'quads'], muscles: { front_delts: 30, calves: 25, side_delts: 15, abs: 15, quads: 15 } },
+        { id: 'boxing_sparring', name: 'Спарринг / работа на лапах', type: 'cardio', primary: ['front_delts', 'quads'], secondary: ['lats', 'abs', 'calves', 'triceps'], muscles: { front_delts: 25, quads: 20, lats: 15, abs: 15, calves: 15, triceps: 10 } },
+        { id: 'jump_rope', name: 'Скакалка', type: 'cardio', primary: ['calves'], secondary: ['quads', 'forearms', 'front_delts'], muscles: { calves: 55, quads: 20, forearms: 15, front_delts: 10 } },
+        { id: 'running_tempo', name: 'Бег (темповой / интервальный)', type: 'cardio', primary: ['quads', 'calves'], secondary: ['hamstrings', 'glutes', 'abs'], muscles: { quads: 30, calves: 30, hamstrings: 20, glutes: 15, abs: 5 } },
+        { id: 'incline_treadmill', name: 'Дорожка (ходьба в горку)', type: 'cardio', primary: ['glutes', 'calves'], secondary: ['quads', 'hamstrings'], muscles: { glutes: 35, calves: 30, quads: 20, hamstrings: 15 } },
+        { id: 'elliptical', name: 'Эллипсоид (орбитрек)', type: 'cardio', primary: ['quads', 'glutes'], secondary: ['calves', 'front_delts'], muscles: { quads: 35, glutes: 30, calves: 20, front_delts: 15 } },
+        { id: 'stationary_bike', name: 'Велотренажёр', type: 'cardio', primary: ['quads'], secondary: ['calves', 'hamstrings'], muscles: { quads: 60, calves: 20, hamstrings: 20 } },
+        { id: 'stair_stepper', name: 'Степпер / лестница', type: 'cardio', primary: ['glutes', 'quads'], secondary: ['calves', 'hamstrings'], muscles: { glutes: 40, quads: 35, calves: 15, hamstrings: 10 } },
+        { id: 'rowing_cardio', name: 'Гребной тренажёр', type: 'cardio', primary: ['lats', 'quads'], secondary: ['hamstrings', 'biceps', 'lower_back', 'abs'], muscles: { lats: 30, quads: 25, hamstrings: 15, biceps: 10, lower_back: 10, abs: 10 } }
       ];
+    }
+
+    // Returns normalized muscle load shares summing strictly to 100%
+    function getExerciseMuscleSplit(ex) {
+      if (!ex) return [];
+      const primarySet = new Set(Array.isArray(ex.primary) ? ex.primary.filter(m => Boolean(MUSCLE_MAP[m])) : []);
+      const rawEntries = [];
+      if (ex.muscles && typeof ex.muscles === 'object' && !Array.isArray(ex.muscles)) {
+        Object.keys(ex.muscles).forEach(mid => {
+          const w = Number(ex.muscles[mid]);
+          if (MUSCLE_MAP[mid] && Number.isFinite(w) && w > 0) {
+            rawEntries.push({ id: mid, w, isPrimary: primarySet.has(mid) });
+          }
+        });
+      }
+      if (!rawEntries.length) {
+        const seen = new Set();
+        (Array.isArray(ex.primary) ? ex.primary : []).forEach(mid => {
+          if (MUSCLE_MAP[mid] && !seen.has(mid)) {
+            seen.add(mid);
+            rawEntries.push({ id: mid, w: 2, isPrimary: true });
+          }
+        });
+        (Array.isArray(ex.secondary) ? ex.secondary : []).forEach(mid => {
+          if (MUSCLE_MAP[mid] && !seen.has(mid)) {
+            seen.add(mid);
+            rawEntries.push({ id: mid, w: 1, isPrimary: false });
+          }
+        });
+      }
+      if (!rawEntries.length) return [];
+      const totalW = rawEntries.reduce((a, b) => a + b.w, 0);
+      const exact = rawEntries.map((item, idx) => {
+        const rawPct = (item.w / totalW) * 100;
+        const floorPct = Math.floor(rawPct);
+        return { id: item.id, isPrimary: item.isPrimary, pct: floorPct, rem: rawPct - floorPct, idx };
+      });
+      let remSum = 100 - exact.reduce((a, b) => a + b.pct, 0);
+      const byRem = exact.slice().sort((a, b) => (b.rem - a.rem) || (a.idx - b.idx));
+      for (let i = 0; i < remSum; i++) {
+        byRem[i % byRem.length].pct += 1;
+      }
+      return exact
+        .map(x => ({ id: x.id, pct: x.pct, isPrimary: x.isPrimary }))
+        .sort((a, b) => (b.pct - a.pct) || (b.isPrimary - a.isPrimary));
     }
 
     function makeUniformSetPlan(sets, reps, weight) {
@@ -2575,6 +2611,9 @@
             type: x.type === 'cardio' ? 'cardio' : 'strength',
             primary: Array.isArray(x.primary) ? x.primary.filter(m => Boolean(MUSCLE_MAP[m])) : [],
             secondary: Array.isArray(x.secondary) ? x.secondary.filter(m => Boolean(MUSCLE_MAP[m])) : [],
+            muscles: (x.muscles && typeof x.muscles === 'object' && !Array.isArray(x.muscles))
+              ? Object.fromEntries(Object.entries(x.muscles).filter(([k, v]) => Boolean(MUSCLE_MAP[k]) && Number.isFinite(Number(v)) && Number(v) > 0).map(([k, v]) => [k, Number(v)]))
+              : undefined,
             bodyweight: typeof x.bodyweight === 'boolean' ? x.bodyweight : defaultBWIds.has(x.id)
           }))
           .filter(x => x.primary.length > 0);
@@ -2720,16 +2759,35 @@
     }
 
     function ensureNewCatalogExercisesAdded(st) {
-      const existingIds = new Set(st.exerciseCatalog.map(e => e.id));
-      let added = false;
+      const existingById = Object.create(null);
+      st.exerciseCatalog.forEach(e => { existingById[e.id] = e; });
+      let changed = false;
       createDefaultExerciseCatalog().forEach(defEx => {
-        if (!existingIds.has(defEx.id)) {
+        const cur = existingById[defEx.id];
+        if (!cur) {
           st.exerciseCatalog.push(defEx);
-          existingIds.add(defEx.id);
-          added = true;
+          existingById[defEx.id] = defEx;
+          changed = true;
+        } else {
+          // Backfill exact 100%-normalized splits on built-in exercises without touching custom user exercises
+          if (!cur.muscles && defEx.muscles) {
+            cur.muscles = Object.assign({}, defEx.muscles);
+            changed = true;
+          }
+          if (defEx.id === 'deadlift' && (!cur.primary || cur.primary.length < 3)) {
+            cur.primary = defEx.primary.slice();
+            cur.secondary = defEx.secondary.slice();
+            cur.muscles = Object.assign({}, defEx.muscles);
+            changed = true;
+          }
+          if (defEx.id === 'captain_chair_raise' && cur.secondary && cur.secondary.length > 0) {
+            cur.secondary = [];
+            cur.muscles = Object.assign({}, defEx.muscles);
+            changed = true;
+          }
         }
       });
-      return added;
+      return changed;
     }
 
     function loadState() {
@@ -2814,9 +2872,9 @@
     }
 
     function getReadinessColor(pct) {
-      if (pct <= 40) return '#FB7185';
-      if (pct <= 79) return '#FBBF24';
-      return '#34D399';
+      if (pct <= 40) return '#FF453A';
+      if (pct <= 79) return '#FF9F0A';
+      return '#30D158';
     }
 
     function getReadinessClass(pct) {
@@ -3052,16 +3110,26 @@
 
             if (loadAmt > 0) {
               const exTitle = ex.name || (cat ? cat.name : 'Упражнение');
-              primary.forEach(mid => {
-                if (MUSCLE_MAP[mid]) {
-                  fatigue[mid] = clamp(fatigue[mid] + loadAmt * 1.0, 0, 100);
-                  lastLoad[mid] = { date: w.date, ts: ev.ts, source: exTitle, role: 'основная (100%)', detail, amount: round1(loadAmt) };
-                }
-              });
-              secondary.forEach(mid => {
-                if (MUSCLE_MAP[mid]) {
-                  fatigue[mid] = clamp(fatigue[mid] + loadAmt * 0.5, 0, 100);
-                  lastLoad[mid] = { date: w.date, ts: ev.ts, source: exTitle, role: 'вспомог. (50%)', detail, amount: round1(loadAmt * 0.5) };
+              const exForSplit = (ex.muscles && Object.keys(ex.muscles).length)
+                ? ex
+                : ((cat && cat.muscles && Object.keys(cat.muscles).length && (!ex.primary || !ex.primary.length || (cat.primary.length === ex.primary.length && cat.primary.every((m, idx) => m === ex.primary[idx]))))
+                  ? cat
+                  : { primary, secondary, muscles: ex.muscles || (cat && cat.muscles) });
+              const split = getExerciseMuscleSplit(exForSplit);
+              const maxPct = split.length ? split[0].pct : 100;
+              split.forEach(item => {
+                if (MUSCLE_MAP[item.id] && maxPct > 0) {
+                  const ratio = item.pct / maxPct;
+                  const delta = loadAmt * ratio;
+                  fatigue[item.id] = clamp(fatigue[item.id] + delta, 0, 100);
+                  lastLoad[item.id] = {
+                    date: w.date,
+                    ts: ev.ts,
+                    source: exTitle,
+                    role: (item.isPrimary ? 'основная (' : 'вспомог. (') + item.pct + '%)',
+                    detail,
+                    amount: round1(delta)
+                  };
                 }
               });
             }
@@ -4409,8 +4477,8 @@
 
       // Charge ring geometry
       const charge = c.chargeIndex;
-      const chargeColor = charge >= 75 ? '#34D399' : (charge >= 50 ? '#5CE1FF' : (charge >= 35 ? '#FBBF24' : '#FB7185'));
-      const chargeColor2 = charge >= 75 ? '#5CE1FF' : (charge >= 50 ? '#38BDF8' : (charge >= 35 ? '#F59E0B' : '#F43F5E'));
+      const chargeColor = charge >= 75 ? '#30D158' : (charge >= 50 ? '#64D2FF' : (charge >= 35 ? '#FF9F0A' : '#FF453A'));
+      const chargeColor2 = charge >= 75 ? '#64D2FF' : (charge >= 50 ? '#40C8E0' : (charge >= 35 ? '#FF9500' : '#FF3B30'));
       const chargeLabel = charge >= 80 ? 'Пиковый заряд' : (charge >= 65 ? 'Готов к нагрузке' : (charge >= 45 ? 'Умеренный режим' : 'Нужно восстановление'));
       const r = 84;
       const circ = 2 * Math.PI * r;
@@ -4458,7 +4526,7 @@
       const pTotal = Math.round(c.proteinMap[pDate] || 0);
       const pLeft = Math.max(0, pGoal - pTotal);
       const pPct = pGoal > 0 ? Math.min(100, Math.round((pTotal / pGoal) * 100)) : 0;
-      const pColor = pPct >= 95 ? '#34D399' : (pPct >= 70 ? '#5CE1FF' : (pPct >= 45 ? '#FBBF24' : '#FB7185'));
+      const pColor = pPct >= 95 ? '#30D158' : (pPct >= 70 ? '#64D2FF' : (pPct >= 45 ? '#FF9F0A' : '#FF453A'));
       const pEntries = state.proteinLogs
         .filter(x => x.date === pDate)
         .slice()
@@ -4497,23 +4565,15 @@
                   <stop offset="0%" stop-color="${chargeColor}"/>
                   <stop offset="100%" stop-color="${chargeColor2}"/>
                 </linearGradient>
-                <filter id="chargeGlow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feGaussianBlur stdDeviation="5" result="blur"/>
-                  <feMerge>
-                    <feMergeNode in="blur"/>
-                    <feMergeNode in="SourceGraphic"/>
-                  </feMerge>
-                </filter>
               </defs>
-              <circle cx="107" cy="107" r="${r}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="14"/>
+              <circle cx="107" cy="107" r="${r}" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="11"/>
               <circle class="ring-progress" cx="107" cy="107" r="${r}" fill="none"
-                stroke="url(#chargeGrad)" stroke-width="14" stroke-linecap="round"
-                stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
-                filter="url(#chargeGlow)"/>
+                stroke="url(#chargeGrad)" stroke-width="11" stroke-linecap="round"
+                stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"/>
             </svg>
             <div class="ring-center">
               <div class="ring-kicker">Заряд</div>
-              <div class="ring-value" style="color:${chargeColor};text-shadow:0 0 24px ${chargeColor}55;">${charge}<span style="font-size:22px;opacity:0.8;">%</span></div>
+              <div class="ring-value">${charge}<span style="font-size:21px;font-weight:500;opacity:0.55;">%</span></div>
               <div class="ring-label" style="color:${chargeColor};">${escapeHtml(chargeLabel)}</div>
             </div>
           </div>
@@ -4557,10 +4617,6 @@
             <div class="rating-row" id="feel-now-row">
               ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="rating-btn ${c.feelNow && c.feelNow.level === v ? 'active' : ''}" data-feel="${v}">${v}</button>`).join('')}
             </div>
-          </div>
-
-          <div class="disclaimer-note" style="width:100%;text-align:left;">
-            Оценочная эвристическая модель: сон ${state.settings.chargeWeightSleep}% / бодрость ${state.settings.chargeWeightEnergy}% / мышцы ${state.settings.chargeWeightMuscles}% (с упором на нагруженные), минус общая усталость после тренировки и длинного дня. Отметка «Как ты сейчас?» действует ${formatNumber(state.settings.feelValidHours, 0)} ч. Не является медицинским замером.
           </div>
         </div>
 
@@ -4820,7 +4876,7 @@
           </div>
 
           <div class="progress-track">
-            <div class="progress-fill" style="width:${pPct}%;background:linear-gradient(90deg, ${pColor}, #5CE1FF);box-shadow:0 0 12px ${pColor}66;"></div>
+            <div class="progress-fill" style="width:${pPct}%;background:${pColor};"></div>
           </div>
 
           <div class="grid-3">
@@ -4908,7 +4964,7 @@
                 <span class="num">${formatNumber(crSat, 1)}% (макс. +${formatNumber(cr.maxExcess, 1)} г)</span>
               </div>
               <div class="progress-track">
-                <div class="progress-fill" style="width:${crSat.toFixed(1)}%;background:linear-gradient(90deg, #5CE1FF, #34D399);box-shadow:0 0 12px rgba(92,225,255,0.45);"></div>
+                <div class="progress-fill" style="width:${crSat.toFixed(1)}%;background:linear-gradient(90deg, #64D2FF, #30D158);"></div>
               </div>
             </div>
 
@@ -4946,6 +5002,9 @@
             </div>
           </div>
         `}
+        <div class="disclaimer-note">
+          Оценочная эвристическая модель: сон ${state.settings.chargeWeightSleep}% / бодрость ${state.settings.chargeWeightEnergy}% / мышцы ${state.settings.chargeWeightMuscles}% (с упором на нагруженные), минус общая усталость после тренировки и длинного дня. Отметка «Как ты сейчас?» действует ${formatNumber(state.settings.feelValidHours, 0)} ч. Не является медицинским замером.
+        </div>
       `;
 
       // Bind Today events
@@ -6216,8 +6275,7 @@
                   ${ex.bodyweight ? '<span class="pill xs pill-amber">Свой вес + кг</span>' : ''}
                 </div>
                 <div class="row-wrap" style="gap:4px;">
-                  ${ex.primary.map(m => `<span class="pill xs pill-green">${escapeHtml(getMuscleShort(m))} 100%</span>`).join('')}
-                  ${ex.secondary.map(m => `<span class="pill xs">${escapeHtml(getMuscleShort(m))} 50%</span>`).join('')}
+                  ${getExerciseMuscleSplit(ex).map(ms => `<span class="pill xs ${ms.isPrimary ? 'pill-green' : ''}">${escapeHtml(getMuscleShort(ms.id))} ${ms.pct}%</span>`).join('')}
                 </div>
               </div>
               <button type="button" class="mini-icon-btn del" data-ex-del="${escapeHtml(ex.id)}" title="Удалить">✕</button>
@@ -6293,13 +6351,13 @@
             </div>
           ` : ''}
           <div class="field">
-            <span class="field-label">Основные мышцы (100% нагрузки)</span>
+            <span class="field-label">Основные мышцы (большая доля от 100%)</span>
             <div class="chip-row">
               ${MUSCLE_GROUPS.map(m => `<button type="button" class="chip ${primary.has(m.id) ? 'active' : ''}" data-prim="${m.id}">${escapeHtml(m.short)}</button>`).join('')}
             </div>
           </div>
           <div class="field">
-            <span class="field-label">Вспомогательные мышцы (50% нагрузки)</span>
+            <span class="field-label">Вспомогательные мышцы (меньшая доля, сумма = 100%)</span>
             <div class="chip-row">
               ${MUSCLE_GROUPS.map(m => `<button type="button" class="chip ${secondary.has(m.id) ? 'active' : ''}" data-sec="${m.id}">${escapeHtml(m.short)}</button>`).join('')}
             </div>
@@ -8252,25 +8310,46 @@
       return s;
     }
 
-    function renderReleaseNotesHtml(rawNotes) {
+    function filterReleaseNotesSince(rawNotes, installedVersion) {
       const src = typeof rawNotes === 'string' ? rawNotes.replace(/\r\n/g, '\n').trim() : '';
-      if (!src) {
-        return '<div class="xs muted">Исправления ошибок и улучшения стабильности.</div>';
+      if (!src) return { versioned: false, raw: '' };
+      const lines = src.split('\n');
+      const sections = [];
+      let cur = null;
+      let sawVersionHeading = false;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        const vm = line.match(/^##\s+v?(\d+\.\d+\.\d+)\b/i);
+        if (vm) {
+          sawVersionHeading = true;
+          cur = { version: vm[1], lines: [] };
+          sections.push(cur);
+        } else if (cur) {
+          if (line) cur.lines.push(line);
+        }
       }
-      const lines = src.slice(0, 1800).split('\n');
+      if (!sawVersionHeading) return { versioned: false, raw: src };
+      const targetVer = installedVersion || APP_VERSION;
+      const newer = sections
+        .filter(sec => compareVersions(sec.version, targetVer) > 0 && sec.lines.length > 0)
+        .sort((a, b) => compareVersions(b.version, a.version));
+      return { versioned: true, sections: newer };
+    }
+
+    function renderReleaseNotesHtml(rawNotes, installedVersion) {
+      const parsed = filterReleaseNotesSince(rawNotes, installedVersion || APP_VERSION);
+      const fallback = '<div class="xs muted">Исправления ошибок и улучшения стабильности.</div>';
       const items = [];
       let total = 0;
-      for (let i = 0; i < lines.length && total < 12; i++) {
-        let line = lines[i].trim();
-        if (!line) continue;
-        // Skip blockquotes / duplicate main header lines
-        if (line.startsWith('>')) continue;
+      const pushLine = (rawLine) => {
+        let line = String(rawLine || '').trim();
+        if (!line || line.startsWith('>')) return;
         if (/^#{1,3}\s*/.test(line)) {
           const h = line.replace(/^#{1,3}\s*/, '').replace(/[⚡✨🚀]/g, '').trim();
-          if (!h || /^заряд\s+v\d/i.test(h)) continue;
+          if (!h || /^заряд\s+v\d/i.test(h)) return;
           items.push('<div class="xs bold" style="color:var(--text);margin-top:' + (total ? '6px' : '0') + ';">' + formatInlineMarkdownSafe(h) + '</div>');
           total++;
-          continue;
+          return;
         }
         const isBullet = /^[-*•]\s+/.test(line);
         if (isBullet) {
@@ -8280,10 +8359,28 @@
           items.push('<div style="line-height:1.4;color:var(--text-secondary);">' + formatInlineMarkdownSafe(line) + '</div>');
         }
         total++;
+      };
+
+      if (parsed.versioned) {
+        if (!parsed.sections.length) return fallback;
+        const showHeaders = parsed.sections.length > 1;
+        for (let s = 0; s < parsed.sections.length && total < 14; s++) {
+          const sec = parsed.sections[s];
+          if (showHeaders) {
+            items.push('<div class="xs semi num" style="color:var(--text);margin-top:' + (total ? '8px' : '0') + ';">v' + escapeHtml(sec.version) + '</div>');
+          }
+          for (let j = 0; j < sec.lines.length && total < 14; j++) {
+            pushLine(sec.lines[j]);
+          }
+        }
+      } else {
+        if (!parsed.raw) return fallback;
+        const lines = parsed.raw.slice(0, 1800).split('\n');
+        for (let i = 0; i < lines.length && total < 14; i++) {
+          pushLine(lines[i]);
+        }
       }
-      if (!items.length) {
-        return '<div class="xs muted">Исправления ошибок и улучшения стабильности.</div>';
-      }
+      if (!items.length) return fallback;
       return '<div class="col" style="gap:6px;font-size:12.5px;color:var(--text-secondary);">' + items.join('') + '</div>';
     }
 
@@ -8291,10 +8388,14 @@
       if (!info || !info.version) return;
       const apkUrl = sanitizeUpdateUrl(info.apkUrl, UPDATE_FALLBACK_APK_URL);
       const releaseUrl = sanitizeUpdateUrl(info.releaseUrl, UPDATE_RELEASE_URL);
-      const notesHtml = renderReleaseNotesHtml(info.notes);
+      const filtered = filterReleaseNotesSince(info.notes, APP_VERSION);
+      const notesHeading = (filtered.versioned && filtered.sections.length > 1)
+        ? ('Что нового (с v' + escapeHtml(APP_VERSION) + ')')
+        : ('Что нового в v' + escapeHtml(info.version));
+      const notesHtml = renderReleaseNotesHtml(info.notes, APP_VERSION);
       openPickerOverlay('Нужно обновить приложение', `
         <div class="col" style="gap:12px;">
-          <div class="row-between" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:12px 14px;">
+          <div class="row-between" style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.10);border-radius:16px;padding:12px 14px;">
             <div>
               <div class="xs muted">Установлена</div>
               <div class="semi num">v${escapeHtml(APP_VERSION)}</div>
@@ -8305,8 +8406,8 @@
               <div class="semi num" style="color:var(--cyan);">v${escapeHtml(info.version)}</div>
             </div>
           </div>
-          <div style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.11);border-radius:16px;padding:11px 13px;max-height:190px;overflow-y:auto;">
-            <div class="xs bold" style="color:var(--cyan);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:7px;">Что нового</div>
+          <div style="background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);border-radius:16px;padding:11px 13px;max-height:240px;overflow-y:auto;">
+            <div class="xs bold" style="color:var(--text-secondary);letter-spacing:0.03em;text-transform:uppercase;margin-bottom:7px;">${notesHeading}</div>
             ${notesHtml}
           </div>
           <div class="xs muted" style="line-height:1.4;">
