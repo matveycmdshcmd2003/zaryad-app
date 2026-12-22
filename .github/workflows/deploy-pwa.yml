@@ -1,0 +1,60 @@
+name: Deploy iPhone web app (GitHub Pages)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & deploy PWA
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/icons
+          cp www/index.html _site/index.html
+          cp pwa/manifest.webmanifest _site/
+          cp pwa/sw.js _site/
+          cp pwa/icons/*.png _site/icons/
+          touch _site/.nojekyll
+          BUILD_ID="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          sed -i "s/__BUILD_ID__/${BUILD_ID}/" _site/sw.js
+          python3 - <<PY
+          import re, pathlib
+          p = pathlib.Path("_site/index.html")
+          t = p.read_text(encoding="utf-8")
+          t, n = re.subn(r"const WEB_BUILD_ID = '[^']*';", "const WEB_BUILD_ID = '${BUILD_ID}';", t, count=1)
+          assert n == 1, "WEB_BUILD_ID not found"
+          p.write_text(t, encoding="utf-8")
+          print("WEB_BUILD_ID=${BUILD_ID}")
+          PY
+          ls -la _site _site/icons
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -7,6 +7,9 @@
   <meta name="color-scheme" content="dark">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Заряд">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="application-name" content="Заряд">
   <title>Заряд</title>
   <style>
     :root {
@@ -1759,6 +1762,17 @@
     const UPDATE_API_URL = 'https://api.github.com/repos/matveycmdshcmd2003/zaryad-app/releases/tags/latest';
     const UPDATE_RELEASE_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/tag/latest';
     const UPDATE_FALLBACK_APK_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/download/latest/zaryad-debug.apk';
+    const WEB_BUILD_ID = 'dev';
+
+    function isNativeApp() {
+      try {
+        const cap = window.Capacitor;
+        if (cap && typeof cap.isNativePlatform === 'function') return Boolean(cap.isNativePlatform());
+        return Boolean(cap && cap.Plugins && cap.Plugins.App);
+      } catch (_) {
+        return false;
+      }
+    }
     const BACKUP_KEYS = [
       'profile',
       'sleepLogs',
@@ -1772,6 +1786,7 @@
       'distanceRecords',
       'manualMuscleAdjustments',
       'bedtimeAck',
+      'feelLogs',
       'settings'
     ];
 
@@ -2173,7 +2188,15 @@
         creatineDefaultDose: 5,
         hideCreatine: false,
         strengthSetFatigue: 11,
-        cardioBaseFatigue30m: 28
+        cardioBaseFatigue30m: 28,
+        systemicPerSet: 2,
+        systemicCardioPer30: 12,
+        systemicHalfLifeHours: 10,
+        systemicMaxPct: 55,
+        dayFatigueStartHours: 11,
+        dayFatiguePerHour: 1.5,
+        muscleLowestWeightPct: 60,
+        feelValidHours: 6
       };
     }
 
@@ -2197,6 +2220,7 @@
         distanceRecords: [],
         manualMuscleAdjustments: [],
         bedtimeAck: { cycleKey: null, ackedAt: null, bedtimeTime: null },
+        feelLogs: [],
         settings: createDefaultSettings(),
         activeWorkout: null,
         selectedTodayTemplateId: 'tpl_back_shoulders',
@@ -2413,8 +2437,28 @@
           creatineDefaultDose: round1(clamp(safeNum(s.creatineDefaultDose, ds.creatineDefaultDose), 1, 30)),
           hideCreatine: Boolean(s.hideCreatine),
           strengthSetFatigue: round1(clamp(safeNum(s.strengthSetFatigue, ds.strengthSetFatigue), 2, 35)),
-          cardioBaseFatigue30m: round1(clamp(safeNum(s.cardioBaseFatigue30m, ds.cardioBaseFatigue30m), 5, 70))
+          cardioBaseFatigue30m: round1(clamp(safeNum(s.cardioBaseFatigue30m, ds.cardioBaseFatigue30m), 5, 70)),
+          systemicPerSet: round1(clamp(safeNum(s.systemicPerSet, ds.systemicPerSet), 0, 6)),
+          systemicCardioPer30: round1(clamp(safeNum(s.systemicCardioPer30, ds.systemicCardioPer30), 0, 40)),
+          systemicHalfLifeHours: round1(clamp(safeNum(s.systemicHalfLifeHours, ds.systemicHalfLifeHours), 2, 36)),
+          systemicMaxPct: Math.round(clamp(safeNum(s.systemicMaxPct, ds.systemicMaxPct), 0, 80)),
+          dayFatigueStartHours: round1(clamp(safeNum(s.dayFatigueStartHours, ds.dayFatigueStartHours), 4, 20)),
+          dayFatiguePerHour: round1(clamp(safeNum(s.dayFatiguePerHour, ds.dayFatiguePerHour), 0, 6)),
+          muscleLowestWeightPct: Math.round(clamp(safeNum(s.muscleLowestWeightPct, ds.muscleLowestWeightPct), 0, 100)),
+          feelValidHours: round1(clamp(safeNum(s.feelValidHours, ds.feelValidHours), 1, 16))
         };
+      }
+
+      if (Array.isArray(raw.feelLogs)) {
+        base.feelLogs = raw.feelLogs
+          .filter(f => f && isValidDateKey(f.date) && Number.isFinite(Number(f.ts)) && Number.isFinite(Number(f.level)))
+          .map(f => ({
+            id: typeof f.id === 'string' ? f.id : uid('feel'),
+            date: f.date,
+            ts: Number(f.ts),
+            level: Math.round(clamp(Number(f.level), 1, 5))
+          }))
+          .slice(-300);
       }
 
       if (Array.isArray(raw.sleepLogs)) {
@@ -3002,11 +3046,13 @@
       const readiness = Object.create(null);
       const hoursTo80 = Object.create(null);
       let sumReady = 0;
+      const readyList = [];
 
       MUSCLE_GROUPS.forEach(m => {
         const r = Math.round(clamp(100 - fatigue[m.id], 0, 100));
         readiness[m.id] = r;
         sumReady += r;
+        readyList.push(r);
         if (r >= 80) {
           hoursTo80[m.id] = 0;
         } else {
@@ -3022,8 +3068,78 @@
         hoursTo80,
         lastLoad,
         avgReadiness: Math.round(sumReady / MUSCLE_GROUPS.length),
+        keyReadiness: (() => {
+          const low = readyList.slice().sort((a, b) => a - b).slice(0, 4);
+          return Math.round(low.reduce((a, b) => a + b, 0) / (low.length || 1));
+        })(),
         recoveryInfo: todayRec
       };
+    }
+
+    // Whole-body (systemic / nervous system) fatigue after training: decays exponentially.
+    function workoutSystemicLoad(w) {
+      const s = state.settings;
+      let load = 0;
+      (w && Array.isArray(w.exercises) ? w.exercises : []).forEach(ex => {
+        if (!ex) return;
+        if (ex.type === 'cardio') {
+          const mins = safeNum(ex.minutes, 0);
+          if (ex.done && mins > 0) {
+            load += (mins / 30) * (safeNum(ex.intensity, 3) / 3) * s.systemicCardioPer30;
+          }
+        } else {
+          const doneSets = (Array.isArray(ex.sets) ? ex.sets : []).filter(st => st && st.done).length;
+          load += doneSets * s.systemicPerSet;
+        }
+      });
+      return load;
+    }
+
+    function computeSystemicFatigue(nowMs) {
+      const s = state.settings;
+      const k = Math.LN2 / Math.max(1, s.systemicHalfLifeHours);
+      let raw = 0;
+      let lastTs = 0;
+      const add = (w, ts) => {
+        const t = Math.min(nowMs, ts);
+        const h = (nowMs - t) / 3600000;
+        if (h > 96) return;
+        const load = workoutSystemicLoad(w);
+        if (load <= 0) return;
+        raw += load * Math.exp(-k * h);
+        if (t > lastTs) lastTs = t;
+      };
+      state.workoutHistory.forEach(w => {
+        let ts = safeNum(w.completedAt, parseDateKey(w.date).getTime());
+        if (toDateKey(new Date(ts)) !== w.date) {
+          ts = parseDateKey(w.date).getTime() + 19 * 3600000;
+        }
+        add(w, ts);
+      });
+      if (state.activeWorkout) add(state.activeWorkout, nowMs);
+      const pct = Math.min(s.systemicMaxPct, raw);
+      const clearAtMs = pct > 5 ? nowMs + (Math.log(pct / 5) / k) * 3600000 : null;
+      return { pct: round1(pct), lastWorkoutTs: lastTs, clearAtMs };
+    }
+
+    function computeDayFatigue(nowMs, todaySleep) {
+      const s = state.settings;
+      if (!todaySleep || parseTimeToMin(todaySleep.wakeTime) === null) return { pct: 0, hoursAwake: null };
+      const wakeMin = parseTimeToMin(todaySleep.wakeTime);
+      const wakeMs = parseDateKey(todaySleep.date).getTime() + wakeMin * 60000;
+      if (wakeMs > nowMs) return { pct: 0, hoursAwake: null };
+      const hoursAwake = (nowMs - wakeMs) / 3600000;
+      const pct = clamp((hoursAwake - s.dayFatigueStartHours) * s.dayFatiguePerHour, 0, 20);
+      return { pct: round1(pct), hoursAwake: round1(hoursAwake) };
+    }
+
+    function getRecentFeel(nowMs) {
+      const maxAge = state.settings.feelValidHours * 3600000;
+      let best = null;
+      (state.feelLogs || []).forEach(f => {
+        if (f.ts <= nowMs && nowMs - f.ts <= maxAge && (!best || f.ts > best.ts)) best = f;
+      });
+      return best;
     }
 
     function syncClockAndDates(opts) {
@@ -3106,16 +3222,26 @@
         ? Math.round(clamp((sleepAvg3 / goalSleep) * 100, 15, 100))
         : 75;
 
-      // Latest energy (1..5 -> 20..100)
-      const energyVal = latestSleep ? latestSleep.energy : 3;
+      // Energy: recent "how do you feel now" overrides the morning check-in (1..5 -> 20..100)
+      const feelNow = getRecentFeel(nowMs);
+      const energyVal = feelNow ? feelNow.level : (latestSleep ? latestSleep.energy : 3);
       const energyScore = Math.round(clamp(((energyVal - 1) / 4) * 80 + 20, 20, 100));
+
+      // Muscles: blend of whole-body average and the most fatigued (trained) groups
+      const lw = clamp(state.settings.muscleLowestWeightPct / 100, 0, 1);
+      const muscleScore = Math.round(clamp(muscles.avgReadiness * (1 - lw) + muscles.keyReadiness * lw, 0, 100));
 
       // Charge index weighted
       const ws = Math.max(0, state.settings.chargeWeightSleep);
-      const we = Math.max(0, state.settings.chargeWeightEnergy);
+      const we = Math.max(0, state.settings.chargeWeightEnergy) * (feelNow ? 2 : 1);
       const wm = Math.max(0, state.settings.chargeWeightMuscles);
       const wSum = ws + we + wm || 1;
-      const chargeIndex = Math.round(clamp((sleepScore * ws + energyScore * we + muscles.avgReadiness * wm) / wSum, 0, 100));
+      const chargeBase = (sleepScore * ws + energyScore * we + muscleScore * wm) / wSum;
+
+      const systemic = computeSystemicFatigue(nowMs);
+      const systemicApplied = round1(systemic.pct * (feelNow && feelNow.ts >= systemic.lastWorkoutTs ? 0.75 : 1));
+      const dayFatigue = computeDayFatigue(nowMs, sleepMap[todayStr] || null);
+      const chargeIndex = Math.round(clamp(chargeBase * (1 - systemicApplied / 100) * (1 - dayFatigue.pct / 100), 0, 100));
 
       const todayProteinGoal = getProteinGoalForDate(todayStr);
       const todayProtein = Math.round(proteinMap[todayStr] || 0);
@@ -3136,6 +3262,12 @@
         sleepScore,
         energyVal,
         energyScore,
+        feelNow,
+        muscleScore,
+        chargeBase: Math.round(chargeBase),
+        systemic,
+        systemicApplied,
+        dayFatigue,
         muscles,
         creatine,
         chargeIndex,
@@ -4315,17 +4447,39 @@
               </div>
             </div>
             <div class="metric-box">
-              <div class="metric-box-label">Бодрость</div>
-              <div class="metric-box-val">${c.latestSleep ? c.energyVal + ' / 5' : '—'}</div>
+              <div class="metric-box-label">${c.feelNow ? 'Бодрость сейчас' : 'Бодрость'}</div>
+              <div class="metric-box-val">${(c.feelNow || c.latestSleep) ? c.energyVal + ' / 5' : '—'}</div>
             </div>
             <div class="metric-box">
               <div class="metric-box-label">Мышцы</div>
-              <div class="metric-box-val" style="color:${getReadinessColor(c.muscles.avgReadiness)};">${c.muscles.avgReadiness}%</div>
+              <div class="metric-box-val" style="color:${getReadinessColor(c.muscleScore)};">${c.muscleScore}%</div>
+            </div>
+          </div>
+
+          ${(c.systemicApplied >= 1 || c.dayFatigue.pct >= 1) ? `
+            <div class="col" style="width:100%;gap:6px;padding:9px 12px;border-radius:14px;background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.09);">
+              ${c.systemicApplied >= 1 ? `
+                <div class="row-between small" style="gap:8px;">
+                  <span class="muted">🏋️ Усталость после тренировки</span>
+                  <span class="num bold" style="color:var(--coral);">−${Math.round(c.systemicApplied)}%${c.systemic.clearAtMs ? ' · спадёт к ' + formatTimeFromMs(c.systemic.clearAtMs) : ''}</span>
+                </div>` : ''}
+              ${c.dayFatigue.pct >= 1 ? `
+                <div class="row-between small" style="gap:8px;">
+                  <span class="muted">🌆 Долгий день (на ногах ${formatNumber(c.dayFatigue.hoursAwake, 1)} ч)</span>
+                  <span class="num bold" style="color:var(--amber);">−${Math.round(c.dayFatigue.pct)}%</span>
+                </div>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="field" style="width:100%;text-align:left;margin-top:2px;">
+            <span class="field-label">Как ты сейчас? (1 — выжат, 5 — огонь)${c.feelNow ? ' · отмечено в ' + formatTimeFromMs(c.feelNow.ts) : ''}</span>
+            <div class="rating-row" id="feel-now-row">
+              ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="rating-btn ${c.feelNow && c.feelNow.level === v ? 'active' : ''}" data-feel="${v}">${v}</button>`).join('')}
             </div>
           </div>
 
           <div class="disclaimer-note" style="width:100%;text-align:left;">
-            Оценочная эвристическая модель (сон ${state.settings.chargeWeightSleep}% / бодрость ${state.settings.chargeWeightEnergy}% / свежесть мышц ${state.settings.chargeWeightMuscles}%). Не является медицинским или лабораторным замером.
+            Оценочная эвристическая модель: сон ${state.settings.chargeWeightSleep}% / бодрость ${state.settings.chargeWeightEnergy}% / мышцы ${state.settings.chargeWeightMuscles}% (с упором на нагруженные), минус общая усталость после тренировки и длинного дня. Отметка «Как ты сейчас?» действует ${formatNumber(state.settings.feelValidHours, 0)} ч. Не является медицинским замером.
           </div>
         </div>
 
@@ -4778,6 +4932,28 @@
         }
         refresh({ save: true, all: true });
         toast('Чекин сна сохранён: ' + formatDurationHM(dur), 'ok');
+      });
+
+      container.querySelectorAll('[data-feel]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const level = Math.round(clamp(Number(btn.dataset.feel), 1, 5));
+          const nowMs = Date.now();
+          const cur = getRecentFeel(nowMs);
+          if (!Array.isArray(state.feelLogs)) state.feelLogs = [];
+          if (cur && cur.level === level) {
+            state.feelLogs = state.feelLogs.filter(f => f.id !== cur.id);
+            refresh({ save: true, all: true });
+            toast('Отметка самочувствия снята');
+            return;
+          }
+          if (cur && nowMs - cur.ts < 20 * 60000) {
+            state.feelLogs = state.feelLogs.filter(f => f.id !== cur.id);
+          }
+          state.feelLogs.push({ id: uid('feel'), date: todayKey(), ts: nowMs, level });
+          if (state.feelLogs.length > 300) state.feelLogs = state.feelLogs.slice(-300);
+          refresh({ save: true, all: true });
+          toast('Самочувствие ' + level + '/5 учтено — Заряд ' + computed.chargeIndex + '%', 'ok');
+        });
       });
 
       const bannerAck = document.getElementById('bedtime-banner-ack');
@@ -7390,6 +7566,45 @@
           </div>
         </div>
 
+        <div class="settings-group">
+          <div class="settings-group-title">Усталость после тренировки и дня</div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="set-sys-set">−% за подход</label>
+              <input id="set-sys-set" class="input input-sm" type="number" step="0.1" min="0" max="6" value="${s.systemicPerSet}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-sys-cardio">−% за 30 мин кардио</label>
+              <input id="set-sys-cardio" class="input input-sm" type="number" step="0.5" min="0" max="40" value="${s.systemicCardioPer30}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-sys-half">Полуспад (ч)</label>
+              <input id="set-sys-half" class="input input-sm" type="number" step="0.5" min="2" max="36" value="${s.systemicHalfLifeHours}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-sys-max">Макс. усталость (%)</label>
+              <input id="set-sys-max" class="input input-sm" type="number" min="0" max="80" value="${s.systemicMaxPct}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-day-start">День утомляет после (ч)</label>
+              <input id="set-day-start" class="input input-sm" type="number" step="0.5" min="4" max="20" value="${s.dayFatigueStartHours}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-day-rate">−% за каждый час</label>
+              <input id="set-day-rate" class="input input-sm" type="number" step="0.1" min="0" max="6" value="${s.dayFatiguePerHour}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-mus-low">Упор на нагр. мышцы (%)</label>
+              <input id="set-mus-low" class="input input-sm" type="number" min="0" max="100" value="${s.muscleLowestWeightPct}">
+            </div>
+            <div class="field">
+              <label class="field-label" for="set-feel-hours">«Как ты сейчас» действ. (ч)</label>
+              <input id="set-feel-hours" class="input input-sm" type="number" step="0.5" min="1" max="16" value="${s.feelValidHours}">
+            </div>
+          </div>
+          <div class="xs faint">После тренировки Заряд снижается на общую усталость (подходы × коэффициент), которая уменьшается вдвое за «полуспад». Пример: 22 подхода × 2 = −44% сразу, ~−22% через 10 ч.</div>
+        </div>
+
         <div class="settings-group" id="settings-sleep-reminder">
           <div class="row-between">
             <div class="settings-group-title">Напоминания о сне</div>
@@ -7515,7 +7730,7 @@
 
         <div class="settings-group">
           <div class="settings-group-title">Резервная копия (JSON)</div>
-          <div class="xs muted">Содержит все 12 разделов: профиль, сон, вес, белок, пресеты, креатин, каталог, шаблоны, историю тренировок, дистанции, ручные правки и настройки.</div>
+          <div class="xs muted">Содержит все разделы: профиль, сон, вес, белок, пресеты, креатин, каталог, шаблоны, историю тренировок, дистанции, ручные правки, самочувствие и настройки. Также можно перенести данные с Android на iPhone и обратно.</div>
           <div class="grid-2">
             <button id="export-file-btn" type="button" class="btn btn-sm">Экспорт JSON</button>
             <button id="export-copy-btn" type="button" class="btn btn-sm">Копировать JSON</button>
@@ -7535,7 +7750,9 @@
             <div class="settings-group-title">О приложении и обновления</div>
             <span id="set-upd-status" class="pill xs ${ui.latestUpdate ? 'pill-amber' : 'pill-cyan'}">${ui.latestUpdate ? 'Есть v' + escapeHtml(ui.latestUpdate.version) : 'v' + escapeHtml(APP_VERSION)}</span>
           </div>
-          <div class="xs muted">Установлена версия <span class="num semi">v${escapeHtml(APP_VERSION)}</span>. Обновление ставится поверх текущей версии с сохранением всех данных.</div>
+          <div class="xs muted">${isNativeApp()
+            ? 'Установлена версия <span class="num semi">v' + escapeHtml(APP_VERSION) + '</span>. Обновление ставится поверх текущей версии с сохранением всех данных.'
+            : 'Веб-версия (сборка <span class="num semi">' + escapeHtml(WEB_BUILD_ID) + '</span>). Обновляется сама при каждом запуске с интернетом; иконка на экране и данные остаются.'}</div>
           <div class="grid-2">
             <button id="set-check-upd-btn" type="button" class="btn btn-sm">Проверить обновления</button>
             <button id="set-open-upd-btn" type="button" class="btn btn-primary btn-sm ${ui.latestUpdate ? '' : 'hidden'}">${ui.latestUpdate ? 'Обновить до v' + escapeHtml(ui.latestUpdate.version) : 'Обновить'}</button>
@@ -7615,6 +7832,14 @@
             state.settings.chargeWeightSleep = Math.round(clamp(safeNum(bodyEl.querySelector('#set-ws').value, 40), 0, 100));
             state.settings.chargeWeightEnergy = Math.round(clamp(safeNum(bodyEl.querySelector('#set-we').value, 25), 0, 100));
             state.settings.chargeWeightMuscles = Math.round(clamp(safeNum(bodyEl.querySelector('#set-wm').value, 35), 0, 100));
+            state.settings.systemicPerSet = round1(clamp(parseDecimal(bodyEl.querySelector('#set-sys-set').value), 0, 6) || 0);
+            state.settings.systemicCardioPer30 = round1(clamp(parseDecimal(bodyEl.querySelector('#set-sys-cardio').value), 0, 40) || 0);
+            state.settings.systemicHalfLifeHours = round1(clamp(parseDecimal(bodyEl.querySelector('#set-sys-half').value) || 10, 2, 36));
+            state.settings.systemicMaxPct = Math.round(clamp(safeNum(bodyEl.querySelector('#set-sys-max').value, 55), 0, 80));
+            state.settings.dayFatigueStartHours = round1(clamp(parseDecimal(bodyEl.querySelector('#set-day-start').value) || 11, 4, 20));
+            state.settings.dayFatiguePerHour = round1(clamp(parseDecimal(bodyEl.querySelector('#set-day-rate').value), 0, 6) || 0);
+            state.settings.muscleLowestWeightPct = Math.round(clamp(safeNum(bodyEl.querySelector('#set-mus-low').value, 60), 0, 100));
+            state.settings.feelValidHours = round1(clamp(parseDecimal(bodyEl.querySelector('#set-feel-hours').value) || 6, 1, 16));
 
             state.settings.restTimerSeconds = Math.round(clamp(safeNum(bodyEl.querySelector('#set-rest-sec').value, 90), 15, 600));
             state.settings.autoStartRestTimer = bodyEl.querySelector('#set-auto-rest').checked;
@@ -7956,6 +8181,16 @@
     }
 
     async function checkForAppUpdate(manual) {
+      if (!isNativeApp()) {
+        // Web / iPhone home-screen version updates itself via the service worker
+        if (manual) {
+          if (webShell.registration) {
+            try { await webShell.registration.update(); } catch (_) {}
+          }
+          toast('Веб-версия обновляется сама при каждом запуске с интернетом', 'ok');
+        }
+        return null;
+      }
       if (ui.updateChecking) return null;
       if (typeof fetch !== 'function') {
         if (manual) toast('Проверка обновлений недоступна в этой среде', 'err');
@@ -8014,6 +8249,56 @@
       }
     }
 
+    // =========================================================================
+    // WEB APP SHELL (iPhone / browser home-screen install, self-updating)
+    // =========================================================================
+    const webShell = { registration: null, reloading: false };
+
+    function initWebAppShell() {
+      if (isNativeApp() || typeof location === 'undefined' || !document.head) return;
+      const isHttp = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      if (!isHttp) return;
+      const head = document.head;
+      const addLink = (rel, href, extra) => {
+        if (head.querySelector('link[rel="' + rel + '"]')) return;
+        const l = document.createElement('link');
+        l.rel = rel;
+        l.href = href;
+        if (extra) Object.keys(extra).forEach(k => l.setAttribute(k, extra[k]));
+        head.appendChild(l);
+      };
+      // Only add when the hosted PWA files exist (GitHub Pages build), to avoid 404s elsewhere
+      if (typeof fetch !== 'function') return;
+      fetch('manifest.webmanifest', { method: 'HEAD', cache: 'no-store' }).then(res => {
+        if (!res || !res.ok) return;
+        addLink('manifest', 'manifest.webmanifest');
+        addLink('apple-touch-icon', 'icons/apple-touch-icon.png', { sizes: '180x180' });
+        addLink('icon', 'icons/icon-192.png', { sizes: '192x192', type: 'image/png' });
+        registerServiceWorker();
+      }).catch(() => {});
+    }
+
+    function registerServiceWorker() {
+      if (!('serviceWorker' in navigator)) return;
+      const hadController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(reg => {
+        webShell.registration = reg;
+        const checkNow = () => { try { reg.update(); } catch (_) {} };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) checkNow(); });
+        setInterval(checkNow, 30 * 60 * 1000);
+      }).catch(() => {});
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        // A new version took over: reload once so the newest index.html is shown (data in localStorage stays)
+        if (!hadController || webShell.reloading) return;
+        if (state.activeWorkout) {
+          toast('Загружена новая версия — применится после перезапуска', 'ok');
+          return;
+        }
+        webShell.reloading = true;
+        location.reload();
+      });
+    }
+
     // Boot
     initOnboarding();
     bindGlobalEvents();
@@ -8026,6 +8311,7 @@
       syncRestTimerFromClock();
     }
     initSleepNotifications();
+    initWebAppShell();
     setTimeout(() => checkForAppUpdate(false), 1200);
   })();
   </script>
