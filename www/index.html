@@ -1755,6 +1755,10 @@
     'use strict';
 
     const STORAGE_KEY = 'zaryad_app_state_v1';
+    const APP_VERSION = '1.0.7';
+    const UPDATE_API_URL = 'https://api.github.com/repos/matveycmdshcmd2003/zaryad-app/releases/tags/latest';
+    const UPDATE_RELEASE_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/tag/latest';
+    const UPDATE_FALLBACK_APK_URL = 'https://github.com/matveycmdshcmd2003/zaryad-app/releases/download/latest/zaryad-debug.apk';
     const BACKUP_KEYS = [
       'profile',
       'sleepLogs',
@@ -1812,65 +1816,130 @@
       return [
         // Грудь (с альтернативами)
         { id: 'bench_press', name: 'Жим штанги лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'incline_barbell_press', name: 'Жим штанги на наклонной скамье', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'decline_barbell_press', name: 'Жим штанги головой вниз', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'] },
         { id: 'db_bench_press', name: 'Жим гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
         { id: 'incline_db_press', name: 'Жим гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'smith_bench_press', name: 'Жим в Смите лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'smith_incline_press', name: 'Жим в Смите на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'hammer_chest_press', name: 'Жим в хаммере (рычажный от груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'hammer_incline_press', name: 'Жим в хаммере на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
+        { id: 'machine_chest_press', name: 'Жим в тренажёре сидя (Chest Press)', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps'] },
         { id: 'push_ups', name: 'Отжимания от пола', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps', 'abs'] },
         { id: 'cable_fly', name: 'Сведения в кроссовере', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
+        { id: 'low_cable_fly', name: 'Кроссовер снизу вверх (верх груди)', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
+        { id: 'db_fly', name: 'Разведения гантелей лёжа', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
+        { id: 'incline_db_fly', name: 'Разведения гантелей на наклонной', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
+        { id: 'db_pullover', name: 'Пуловер с гантелью', type: 'strength', primary: ['chest', 'lats'], secondary: ['triceps', 'abs'] },
         { id: 'pec_deck', name: 'Бабочка (тренажёр)', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
         { id: 'dips_chest', name: 'Отжимания на брусьях', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], bodyweight: true },
+        { id: 'gravitron_dips', name: 'Отжимания на брусьях в гравитроне', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'] },
 
         // Плечи
         { id: 'ohp_barbell', name: 'Армейский жим стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'] },
         { id: 'db_shoulder_press', name: 'Жим гантелей сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
+        { id: 'db_shoulder_press_standing', name: 'Жим гантелей стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'] },
         { id: 'machine_shoulder_press', name: 'Тренажёр жим на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
+        { id: 'hammer_shoulder_press', name: 'Жим в хаммере на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
+        { id: 'smith_shoulder_press', name: 'Жим в Смите сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
         { id: 'arnold_press', name: 'Жим Арнольда', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'] },
+        { id: 'front_raise_db', name: 'Подъём гантелей перед собой', type: 'strength', primary: ['front_delts'], secondary: ['side_delts'] },
+        { id: 'front_raise_plate', name: 'Подъём блина перед собой', type: 'strength', primary: ['front_delts'], secondary: ['forearms'] },
         { id: 'lateral_raise', name: 'Махи гантелями в стороны', type: 'strength', primary: ['side_delts'], secondary: ['front_delts', 'forearms'] },
+        { id: 'machine_lateral_raise', name: 'Махи в сторону в тренажёре', type: 'strength', primary: ['side_delts'], secondary: ['forearms'] },
+        { id: 'one_arm_lateral_raise', name: 'Махи в сторону одной рукой с гантелью', type: 'strength', primary: ['side_delts'], secondary: ['forearms', 'abs'] },
         { id: 'cable_lateral_raise', name: 'Отведения в сторону в блоке', type: 'strength', primary: ['side_delts'], secondary: ['forearms'] },
         { id: 'upright_row_wide', name: 'Тяга к подбородку широким хватом', type: 'strength', primary: ['side_delts'], secondary: ['rear_delts', 'biceps', 'forearms'] },
         { id: 'face_pull', name: 'Тяга каната к лицу (Face Pull)', type: 'strength', primary: ['rear_delts'], secondary: ['lats', 'forearms'] },
         { id: 'reverse_pec_deck', name: 'Разведения в тренажёре на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lats'] },
         { id: 'bent_over_fly', name: 'Махи в наклоне на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lower_back', 'lats'] },
+        { id: 'cable_rear_delt_fly', name: 'Отведения на заднюю дельту в кроссовере', type: 'strength', primary: ['rear_delts'], secondary: ['lats'] },
 
         // Спина и поясница
         { id: 'pull_ups', name: 'Подтягивания широким хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], bodyweight: true },
+        { id: 'chin_ups', name: 'Подтягивания обратным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], bodyweight: true },
+        { id: 'neutral_pull_ups', name: 'Подтягивания нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'], bodyweight: true },
+        { id: 'gravitron_pull_ups', name: 'Гравитрон (подтягивания с противовесом)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
         { id: 'lat_pulldown', name: 'Тяга верхнего блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
+        { id: 'lat_pulldown_close', name: 'Тяга верхнего блока узким / нейтральным хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms'] },
+        { id: 'lat_pulldown_one_arm', name: 'Тяга верхнего блока одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'forearms', 'abs'] },
+        { id: 'straight_arm_pulldown', name: 'Пуловер в верхнем блоке прямыми руками', type: 'strength', primary: ['lats'], secondary: ['triceps', 'abs'] },
+        { id: 'hammer_high_row', name: 'Тяга в хаммере (верхняя рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
+        { id: 'hammer_low_row', name: 'Тяга в хаммере (горизонтальная рычажная)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
+        { id: 't_bar_row', name: 'Тяга Т-грифа', type: 'strength', primary: ['lats'], secondary: ['lower_back', 'biceps', 'rear_delts', 'forearms'] },
         { id: 'barbell_row', name: 'Тяга штанги в наклоне', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'rear_delts', 'forearms'] },
+        { id: 'pendlay_row', name: 'Тяга штанги обратным хватом (Йейтса)', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'forearms'] },
         { id: 'seated_cable_row', name: 'Тяга горизонтального блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
+        { id: 'chest_supported_row', name: 'Тяга в тренажёре с упором в грудь', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
         { id: 'db_one_arm_row', name: 'Тяга гантели одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms', 'abs'] },
+        { id: 'shrugs_barbell', name: 'Шраги со штангой (трапеции)', type: 'strength', primary: ['lats'], secondary: ['forearms'] },
+        { id: 'shrugs_db', name: 'Шраги с гантелями / в тренажёре', type: 'strength', primary: ['lats'], secondary: ['forearms'] },
+        { id: 'deadlift', name: 'Становая тяга классическая', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings', 'quads', 'lats', 'forearms'] },
         { id: 'back_extension', name: 'Гиперэкстензия', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'] },
+        { id: 'back_extension_machine', name: 'Разгибание спины в тренажёре', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'] },
         { id: 'good_morning', name: 'Наклоны со штангой (Good Morning)', type: 'strength', primary: ['lower_back'], secondary: ['hamstrings', 'glutes'] },
 
         // Руки
+        { id: 'preacher_curl_machine', name: 'Скамья Скотта (тренажёр на бицепс)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'preacher_curl_ez', name: 'Сгибания на скамье Скотта (EZ-гриф)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
         { id: 'barbell_curl', name: 'Подъём штанги на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
         { id: 'ez_bar_curl', name: 'Изогнутый гриф на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
         { id: 'hammer_curl', name: 'Молотки с гантелями', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'db_curl_standing', name: 'Сгибания с гантелями стоя / сидя (супинация)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
         { id: 'incline_db_curl', name: 'Подъём гантелей на наклонной', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'cable_bicep_curl', name: 'Сгибания на бицепс в кроссовере (нижний блок)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'concentration_curl', name: 'Концентрированный подъём гантели на бицепс', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'spider_curl', name: 'Паучьи сгибания (Spider Curl)', type: 'strength', primary: ['biceps'], secondary: ['forearms'] },
+        { id: 'reverse_barbell_curl', name: 'Подъём штанги обратным хватом', type: 'strength', primary: ['forearms', 'biceps'], secondary: [] },
         { id: 'triceps_pushdown', name: 'Разгибания на трицепс в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
+        { id: 'triceps_rope_pushdown', name: 'Разгибания на трицепс с канатом', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
+        { id: 'triceps_one_arm_cable', name: 'Разгибания на трицепс одной рукой в блоке', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
+        { id: 'triceps_machine', name: 'Тренажёр на трицепс (сидя / Dips)', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'] },
+        { id: 'close_grip_bench', name: 'Жим штанги узким хватом', type: 'strength', primary: ['triceps'], secondary: ['chest', 'front_delts'] },
         { id: 'skull_crusher', name: 'Французский жим лёжа', type: 'strength', primary: ['triceps'], secondary: ['forearms'] },
         { id: 'overhead_triceps', name: 'Разгибания гантели из-за головы', type: 'strength', primary: ['triceps'], secondary: ['abs'] },
+        { id: 'cable_overhead_triceps', name: 'Разгибания из-за головы в блоке (канат)', type: 'strength', primary: ['triceps'], secondary: ['abs'] },
         { id: 'wrist_curl', name: 'Сгибания кистей со штангой', type: 'strength', primary: ['forearms'], secondary: [] },
+        { id: 'reverse_wrist_curl', name: 'Разгибания кистей обратным хватом', type: 'strength', primary: ['forearms'], secondary: [] },
         { id: 'farmers_walk', name: 'Прогулка фермера', type: 'strength', primary: ['forearms'], secondary: ['abs', 'lower_back', 'calves'] },
 
         // Кор / пресс
         { id: 'hanging_leg_raise', name: 'Подъём ног в висе', type: 'strength', primary: ['abs'], secondary: ['forearms'] },
+        { id: 'captain_chair_raise', name: 'Подъём коленей на брусьях с упором', type: 'strength', primary: ['abs'], secondary: ['forearms'] },
         { id: 'cable_crunch', name: 'Скручивания в блоке', type: 'strength', primary: ['abs'], secondary: [] },
+        { id: 'ab_crunch_machine', name: 'Скручивания в тренажёре (сидя)', type: 'strength', primary: ['abs'], secondary: [] },
+        { id: 'roman_chair_situp', name: 'Скручивания на римском стуле', type: 'strength', primary: ['abs'], secondary: ['lower_back'] },
+        { id: 'russian_twist', name: 'Русский твист с весом', type: 'strength', primary: ['abs'], secondary: [] },
+        { id: 'plank', name: 'Планка', type: 'strength', primary: ['abs'], secondary: ['lower_back', 'front_delts'] },
         { id: 'ab_wheel', name: 'Ролик для пресса', type: 'strength', primary: ['abs'], secondary: ['lats', 'front_delts'] },
 
         // Ноги
         { id: 'back_squat', name: 'Приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'lower_back', 'abs', 'hamstrings'] },
-        { id: 'leg_press', name: 'Жим ногами в тренажёре', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
+        { id: 'front_squat', name: 'Фронтальные приседания со штангой', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs', 'lower_back'] },
+        { id: 'hack_squat', name: 'Гакк-приседания (тренажёр Hack Squat)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
+        { id: 'smith_squat', name: 'Приседания в тренажёре Смита', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
+        { id: 'leg_press', name: 'Жим ногами под 45° (платформа)', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
         { id: 'seated_leg_press', name: 'Жим ногами в тренажёре сидя', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings'] },
+        { id: 'db_lunges', name: 'Выпады с гантелями', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'] },
         { id: 'bulgarian_split_squat', name: 'Болгарские сплит-приседания', type: 'strength', primary: ['quads'], secondary: ['glutes', 'hamstrings', 'abs'] },
         { id: 'goblet_squat', name: 'Гоблет-приседания с гантелью', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs'] },
         { id: 'leg_extension', name: 'Разгибания ног сидя', type: 'strength', primary: ['quads'], secondary: [] },
         { id: 'rdl', name: 'Румынская тяга', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'] },
+        { id: 'sumo_deadlift', name: 'Становая тяга сумо', type: 'strength', primary: ['glutes', 'hamstrings'], secondary: ['quads', 'lower_back', 'forearms'] },
         { id: 'leg_curl', name: 'Сгибания ног лёжа', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
+        { id: 'seated_leg_curl', name: 'Сгибания ног сидя в тренажёре', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
+        { id: 'standing_leg_curl', name: 'Сгибания ног стоя (по одной)', type: 'strength', primary: ['hamstrings'], secondary: ['calves'] },
         { id: 'stiff_db_deadlift', name: 'Тяга гантелей на прямых ногах', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'] },
         { id: 'hip_thrust', name: 'Ягодичный мост со штангой', type: 'strength', primary: ['glutes'], secondary: ['hamstrings', 'lower_back'] },
+        { id: 'hip_thrust_machine', name: 'Ягодичный мост в тренажёре', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
+        { id: 'hip_abduction_machine', name: 'Отведение ног в тренажёре', type: 'strength', primary: ['glutes'], secondary: [] },
+        { id: 'hip_adduction_machine', name: 'Приведение ног в тренажёре', type: 'strength', primary: ['quads'], secondary: ['glutes'] },
+        { id: 'cable_glute_kickback', name: 'Отведение ноги назад в кроссовере', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
         { id: 'glute_bridge_db', name: 'Ягодичный мост с гантелью', type: 'strength', primary: ['glutes'], secondary: ['hamstrings'] },
         { id: 'standing_calf_raise', name: 'Подъём на носки стоя', type: 'strength', primary: ['calves'], secondary: [] },
         { id: 'seated_calf_raise', name: 'Подъём на носки сидя', type: 'strength', primary: ['calves'], secondary: [] },
         { id: 'calf_machine', name: 'Тренажёр на икры', type: 'strength', primary: ['calves'], secondary: [] },
+        { id: 'leg_press_calf_raise', name: 'Жим носками в тренажёре для жима ногами', type: 'strength', primary: ['calves'], secondary: [] },
 
         // Бокс / кардио
         { id: 'boxing_heavy_bag', name: 'Работа по мешку (бокс)', type: 'cardio', primary: ['front_delts', 'lats'], secondary: ['chest', 'triceps', 'abs', 'calves', 'forearms'] },
@@ -1878,6 +1947,10 @@
         { id: 'boxing_sparring', name: 'Спарринг / работа на лапах', type: 'cardio', primary: ['front_delts', 'quads'], secondary: ['lats', 'abs', 'calves', 'triceps'] },
         { id: 'jump_rope', name: 'Скакалка', type: 'cardio', primary: ['calves'], secondary: ['quads', 'forearms', 'front_delts'] },
         { id: 'running_tempo', name: 'Бег (темповой / интервальный)', type: 'cardio', primary: ['quads', 'calves'], secondary: ['hamstrings', 'glutes', 'abs'] },
+        { id: 'incline_treadmill', name: 'Дорожка (ходьба в горку)', type: 'cardio', primary: ['glutes', 'calves'], secondary: ['quads', 'hamstrings'] },
+        { id: 'elliptical', name: 'Эллипсоид (орбитрек)', type: 'cardio', primary: ['quads', 'glutes'], secondary: ['calves', 'front_delts'] },
+        { id: 'stationary_bike', name: 'Велотренажёр', type: 'cardio', primary: ['quads'], secondary: ['calves', 'hamstrings'] },
+        { id: 'stair_stepper', name: 'Степпер / лестница', type: 'cardio', primary: ['glutes', 'quads'], secondary: ['calves', 'hamstrings'] },
         { id: 'rowing_cardio', name: 'Гребной тренажёр', type: 'cardio', primary: ['lats', 'quads'], secondary: ['hamstrings', 'biceps', 'lower_back', 'abs'] }
       ];
     }
@@ -2406,7 +2479,7 @@
       }
 
       if (Array.isArray(raw.exerciseCatalog) && raw.exerciseCatalog.length > 0) {
-        const defaultBWIds = new Set(['pull_ups', 'dips_chest']);
+        const defaultBWIds = new Set(['pull_ups', 'chin_ups', 'neutral_pull_ups', 'dips_chest']);
         const cleaned = raw.exerciseCatalog
           .filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim())
           .map(x => ({
@@ -2520,6 +2593,8 @@
         base.activeWorkout = raw.activeWorkout;
       }
 
+      base.restEndAtMs = Number.isFinite(Number(raw.restEndAtMs)) && Number(raw.restEndAtMs) > 0 ? Number(raw.restEndAtMs) : null;
+
       if (typeof raw.selectedTodayTemplateId === 'string') {
         base.selectedTodayTemplateId = raw.selectedTodayTemplateId;
       } else if (base.workoutTemplates.length) {
@@ -2557,12 +2632,27 @@
       return true;
     }
 
+    function ensureNewCatalogExercisesAdded(st) {
+      const existingIds = new Set(st.exerciseCatalog.map(e => e.id));
+      let added = false;
+      createDefaultExerciseCatalog().forEach(defEx => {
+        if (!existingIds.has(defEx.id)) {
+          st.exerciseCatalog.push(defEx);
+          existingIds.add(defEx.id);
+          added = true;
+        }
+      });
+      return added;
+    }
+
     function loadState() {
       try {
         const text = localStorage.getItem(STORAGE_KEY);
         if (!text) return createDefaultState();
         const st = normalizeState(JSON.parse(text));
-        if (migratePersonalWorkoutsIfNeeded(st)) {
+        const m1 = migratePersonalWorkoutsIfNeeded(st);
+        const m2 = ensureNewCatalogExercisesAdded(st);
+        if (m1 || m2) {
           try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch (_) {}
         }
         return st;
@@ -2614,11 +2704,14 @@
       expandedHistoryIds: {},
       restRemaining: state.settings.restTimerSeconds,
       restRunning: false,
+      restEndAtMs: null,
       restInterval: null,
       workoutTickInterval: null,
       sleepWatcherInterval: null,
       notifPermState: 'unknown',
-      lastNotifiedSlotMs: 0
+      lastNotifiedSlotMs: 0,
+      latestUpdate: null,
+      updateChecking: false
     };
 
     function getExercise(id) {
@@ -3496,25 +3589,114 @@
       });
     }
 
+    const REST_NOTIF_CHANNEL_ID = 'zaryad_rest_timer_v2';
+    const REST_NOTIF_ID = 50500;
+    const REST_ALARM_SOUND = 'rest_alarm.wav';
+
     function beepTimerDone() {
+      try {
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate([260, 120, 260, 120, 420]);
+        }
+      } catch (_) {}
       try {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
         const ctx = new AC();
-        [880, 1175].forEach((freq, i) => {
+        if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+          ctx.resume().catch(() => {});
+        }
+        [880, 1175, 1568, 1175, 1568].forEach((freq, i) => {
+          const t0 = ctx.currentTime + i * 0.22;
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
-          osc.type = 'sine';
+          osc.type = 'triangle';
           osc.frequency.value = freq;
-          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
-          gain.gain.exponentialRampToValueAtTime(0.14, ctx.currentTime + i * 0.16 + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.15);
+          gain.gain.setValueAtTime(0.001, t0);
+          gain.gain.exponentialRampToValueAtTime(0.45, t0 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.19);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.16);
-          osc.stop(ctx.currentTime + i * 0.16 + 0.16);
+          osc.start(t0);
+          osc.stop(t0 + 0.20);
         });
       } catch (_) {}
+    }
+
+    async function scheduleRestTimerNotification(endAtMs, requestPermIfNeeded) {
+      const cap = getCapacitorLocalNotifications();
+      if (!cap) return;
+      try {
+        let perm = await cap.checkPermissions();
+        if (perm && perm.display !== 'granted' && requestPermIfNeeded) {
+          perm = await cap.requestPermissions();
+        }
+        ui.notifPermState = (perm && perm.display) || 'prompt';
+        await cap.cancel({ notifications: [{ id: REST_NOTIF_ID }] });
+        if (ui.notifPermState !== 'granted' || !Number.isFinite(endAtMs) || endAtMs <= Date.now() + 500) return;
+
+        await cap.schedule({
+          notifications: [{
+            id: REST_NOTIF_ID,
+            title: '⏱ Отдых окончен!',
+            body: 'Время на следующий подход 💪',
+            channelId: REST_NOTIF_CHANNEL_ID,
+            sound: REST_ALARM_SOUND,
+            schedule: { at: new Date(endAtMs), allowWhileIdle: true },
+            extra: { kind: 'rest_timer', endAtMs }
+          }]
+        });
+      } catch (e) {
+        console.warn('Rest timer notification schedule failed:', e);
+      }
+    }
+
+    async function cancelRestTimerNotification() {
+      const cap = getCapacitorLocalNotifications();
+      if (!cap) return;
+      try {
+        await cap.cancel({ notifications: [{ id: REST_NOTIF_ID }] });
+      } catch (_) {}
+    }
+
+    function finishRestTimerNow(playAlert) {
+      ui.restRunning = false;
+      ui.restEndAtMs = null;
+      ui.restRemaining = 0;
+      state.restEndAtMs = null;
+      saveState();
+      if (ui.restInterval) {
+        clearInterval(ui.restInterval);
+        ui.restInterval = null;
+      }
+      cancelRestTimerNotification();
+      updateRestTimerDisplay();
+      if (playAlert) {
+        toast('⏱ Отдых окончен — можно к подходу!', 'ok');
+        beepTimerDone();
+      }
+    }
+
+    function syncRestTimerFromClock() {
+      if (!ui.restRunning && state.restEndAtMs) {
+        ui.restEndAtMs = state.restEndAtMs;
+        ui.restRunning = true;
+      }
+      if (!ui.restRunning || !ui.restEndAtMs) return;
+      const leftMs = ui.restEndAtMs - Date.now();
+      const leftSec = Math.max(0, Math.ceil(leftMs / 1000));
+      ui.restRemaining = leftSec;
+      updateRestTimerDisplay();
+      if (leftMs <= 0) {
+        // Play foreground ring if timer finished within the last 10 minutes
+        const recentlyDone = (Date.now() - ui.restEndAtMs) < 10 * 60 * 1000;
+        finishRestTimerNow(recentlyDone);
+      }
+    }
+
+    function ensureRestTicker() {
+      if (ui.restInterval) clearInterval(ui.restInterval);
+      ui.restInterval = setInterval(syncRestTimerFromClock, 300);
     }
 
     function startRestTimer(seconds) {
@@ -3523,36 +3705,48 @@
       } else if (ui.restRemaining <= 0) {
         ui.restRemaining = state.settings.restTimerSeconds;
       }
+      ui.restEndAtMs = Date.now() + ui.restRemaining * 1000;
       ui.restRunning = true;
-      if (ui.restInterval) clearInterval(ui.restInterval);
-      ui.restInterval = setInterval(() => {
-        if (!ui.restRunning) return;
-        ui.restRemaining = Math.max(0, ui.restRemaining - 1);
-        updateRestTimerDisplay();
-        if (ui.restRemaining === 0) {
-          ui.restRunning = false;
-          clearInterval(ui.restInterval);
-          ui.restInterval = null;
-          toast('Отдых окончен — можно к подходу!', 'ok');
-          beepTimerDone();
-          updateRestTimerDisplay();
-        }
-      }, 1000);
+      state.restEndAtMs = ui.restEndAtMs;
+      saveState();
+      ensureRestTicker();
+      scheduleRestTimerNotification(ui.restEndAtMs, true);
       updateRestTimerDisplay();
     }
 
     function pauseRestTimer() {
+      if (ui.restRunning && ui.restEndAtMs) {
+        ui.restRemaining = Math.max(0, Math.ceil((ui.restEndAtMs - Date.now()) / 1000));
+      }
       ui.restRunning = false;
+      ui.restEndAtMs = null;
+      state.restEndAtMs = null;
+      saveState();
       if (ui.restInterval) {
         clearInterval(ui.restInterval);
         ui.restInterval = null;
       }
+      cancelRestTimerNotification();
       updateRestTimerDisplay();
     }
 
     function resetRestTimer() {
       pauseRestTimer();
       ui.restRemaining = state.settings.restTimerSeconds;
+      updateRestTimerDisplay();
+    }
+
+    function shiftRestTimer(deltaSec) {
+      if (ui.restRunning && ui.restEndAtMs) {
+        const nextEnd = Math.min(Date.now() + 900 * 1000, Math.max(Date.now() + 1000, ui.restEndAtMs + deltaSec * 1000));
+        ui.restEndAtMs = nextEnd;
+        ui.restRemaining = Math.max(0, Math.ceil((nextEnd - Date.now()) / 1000));
+        state.restEndAtMs = nextEnd;
+        saveState();
+        scheduleRestTimerNotification(nextEnd, false);
+      } else {
+        ui.restRemaining = clamp(ui.restRemaining + deltaSec, 0, 900);
+      }
       updateRestTimerDisplay();
     }
 
@@ -3949,6 +4143,19 @@
           });
         } catch (_) {}
         try {
+          await cap.createChannel({
+            id: REST_NOTIF_CHANNEL_ID,
+            name: 'Таймер отдыха',
+            description: 'Громкий звуковой сигнал по окончании отдыха между подходами',
+            importance: 5,
+            visibility: 1,
+            vibration: true,
+            lights: true,
+            lightColor: '#5CE1FF',
+            sound: REST_ALARM_SOUND
+          });
+        } catch (_) {}
+        try {
           await cap.registerActionTypes({
             types: [{
               id: SLEEP_NOTIF_ACTION_TYPE,
@@ -3964,6 +4171,10 @@
               if (ev.actionId === 'SLEEP_NOW' || ev.actionId === 'tap') {
                 confirmGoingToSleep();
               }
+            } else if (extra.kind === 'rest_timer') {
+              switchTab('plan');
+              renderPlan();
+              toast('Время на следующий подход!', 'ok');
             } else if (extra.kind === 'sleep_reminder_test') {
               toast('Тест уведомления сработал!', 'ok');
             }
@@ -5934,14 +6145,20 @@
             if (exEntry.type === 'cardio') {
               return `
                 <div class="workout-ex-card" data-ex-idx="${exIdx}">
-                  <div class="row-between" style="align-items:flex-start;">
-                    <div style="min-width:0;">
-                      <div class="bold" style="font-size:15.5px;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Кардио'))}</div>
-                      <div class="xs muted">${escapeHtml(primaryTxt)}</div>
-                    </div>
-                    <div class="row" style="gap:5px;">
-                      ${alts.length ? `<button type="button" class="btn btn-xs" data-replace-idx="${exIdx}">Чем заменить?</button>` : ''}
+                  <div class="col" style="gap:7px;">
+                    <div class="row-between" style="align-items:flex-start;">
+                      <div style="min-width:0;flex:1;">
+                        <div class="bold" style="font-size:15.5px;line-height:1.25;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Кардио'))}</div>
+                        <div class="xs muted">${escapeHtml(primaryTxt)}</div>
+                      </div>
                       <button type="button" class="mini-icon-btn del" data-ex-remove="${exIdx}" title="Убрать">✕</button>
+                    </div>
+                    <div class="row-between" style="gap:6px;">
+                      <div class="row" style="gap:5px;">
+                        <button type="button" class="mini-icon-btn" data-aw-up="${exIdx}" ${exIdx === 0 ? 'disabled style="opacity:0.35;"' : ''} title="Переместить выше">↑</button>
+                        <button type="button" class="mini-icon-btn" data-aw-dn="${exIdx}" ${exIdx === aw.exercises.length - 1 ? 'disabled style="opacity:0.35;"' : ''} title="Переместить ниже">↓</button>
+                      </div>
+                      ${alts.length ? `<button type="button" class="btn btn-xs" data-replace-idx="${exIdx}">Чем заменить?</button>` : ''}
                     </div>
                   </div>
                   <div class="grid-2">
@@ -5971,22 +6188,28 @@
 
             return `
               <div class="workout-ex-card" data-ex-idx="${exIdx}">
-                <div class="row-between" style="align-items:flex-start;">
-                  <div style="min-width:0;">
-                    <div class="bold" style="font-size:15.5px;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Упражнение'))}</div>
-                    <div class="xs muted">${escapeHtml(primaryTxt)}${isBW ? (' · свой вес ~' + formatNumber(curBW, 1) + ' кг') : ''}</div>
-                    ${(exEntry.repsLabel || exEntry.note || exEntry.planSummary) ? `
-                      <div class="xs" style="color:var(--cyan);opacity:0.88;margin-top:2px;">
-                        ${exEntry.repsLabel ? ('Цель: ' + escapeHtml(exEntry.repsLabel) + ' повт.') : ''}
-                        ${exEntry.repsLabel && exEntry.note ? ' · ' : ''}
-                        ${exEntry.note ? escapeHtml(exEntry.note) : ''}
-                        ${!exEntry.repsLabel && !exEntry.note && exEntry.planSummary ? ('План: ' + escapeHtml(exEntry.planSummary)) : ''}
-                      </div>
-                    ` : ''}
-                  </div>
-                  <div class="row" style="gap:5px;">
-                    ${alts.length ? `<button type="button" class="btn btn-xs" data-replace-idx="${exIdx}">Чем заменить?</button>` : ''}
+                <div class="col" style="gap:7px;">
+                  <div class="row-between" style="align-items:flex-start;">
+                    <div style="min-width:0;flex:1;">
+                      <div class="bold" style="font-size:15.5px;line-height:1.25;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Упражнение'))}</div>
+                      <div class="xs muted">${escapeHtml(primaryTxt)}${isBW ? (' · свой вес ~' + formatNumber(curBW, 1) + ' кг') : ''}</div>
+                      ${(exEntry.repsLabel || exEntry.note || exEntry.planSummary) ? `
+                        <div class="xs" style="color:var(--cyan);opacity:0.88;margin-top:2px;">
+                          ${exEntry.repsLabel ? ('Цель: ' + escapeHtml(exEntry.repsLabel) + ' повт.') : ''}
+                          ${exEntry.repsLabel && exEntry.note ? ' · ' : ''}
+                          ${exEntry.note ? escapeHtml(exEntry.note) : ''}
+                          ${!exEntry.repsLabel && !exEntry.note && exEntry.planSummary ? ('План: ' + escapeHtml(exEntry.planSummary)) : ''}
+                        </div>
+                      ` : ''}
+                    </div>
                     <button type="button" class="mini-icon-btn del" data-ex-remove="${exIdx}" title="Убрать">✕</button>
+                  </div>
+                  <div class="row-between" style="gap:6px;">
+                    <div class="row" style="gap:5px;">
+                      <button type="button" class="mini-icon-btn" data-aw-up="${exIdx}" ${exIdx === 0 ? 'disabled style="opacity:0.35;"' : ''} title="Переместить выше">↑</button>
+                      <button type="button" class="mini-icon-btn" data-aw-dn="${exIdx}" ${exIdx === aw.exercises.length - 1 ? 'disabled style="opacity:0.35;"' : ''} title="Переместить ниже">↓</button>
+                    </div>
+                    ${alts.length ? `<button type="button" class="btn btn-xs" data-replace-idx="${exIdx}">Чем заменить?</button>` : ''}
                   </div>
                 </div>
 
@@ -5994,7 +6217,7 @@
                   <span>#</span>
                   <span>${isBW ? 'Доп. (кг)' : 'Вес (кг)'}</span>
                   <span>Повт.</span>
-                  <span>1ПМ</span>
+                  <button type="button" data-e1rm-info="1" style="background:none;border:0;padding:0;color:var(--cyan);font:inherit;cursor:pointer;touch-action:manipulation;" title="Что такое 1ПМ?">1ПМ?</button>
                   <span>✓</span>
                   <span></span>
                 </div>
@@ -6054,14 +6277,8 @@
         state.activeWorkout.date = e.target.value;
         saveState();
       });
-      document.getElementById('rest-minus-btn').addEventListener('click', () => {
-        ui.restRemaining = Math.max(0, ui.restRemaining - 15);
-        updateRestTimerDisplay();
-      });
-      document.getElementById('rest-plus-btn').addEventListener('click', () => {
-        ui.restRemaining = Math.min(900, ui.restRemaining + 15);
-        updateRestTimerDisplay();
-      });
+      document.getElementById('rest-minus-btn').addEventListener('click', () => shiftRestTimer(-15));
+      document.getElementById('rest-plus-btn').addEventListener('click', () => shiftRestTimer(15));
       document.getElementById('rest-toggle-btn').addEventListener('click', () => {
         if (ui.restRunning) pauseRestTimer();
         else startRestTimer();
@@ -6254,6 +6471,53 @@
           state.activeWorkout.exercises[ei].done = !state.activeWorkout.exercises[ei].done;
           saveState();
           renderActiveWorkout(container);
+        });
+      });
+
+      // Reorder exercises in active workout (↑ / ↓) & 1ПМ explanation
+      container.querySelectorAll('[data-aw-up]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.awUp);
+          if (i > 0 && state.activeWorkout && state.activeWorkout.exercises[i]) {
+            const arr = state.activeWorkout.exercises;
+            const tmp = arr[i - 1]; arr[i - 1] = arr[i]; arr[i] = tmp;
+            saveState();
+            renderActiveWorkout(container);
+          }
+        });
+      });
+      container.querySelectorAll('[data-aw-dn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.awDn);
+          if (state.activeWorkout && i < state.activeWorkout.exercises.length - 1) {
+            const arr = state.activeWorkout.exercises;
+            const tmp = arr[i + 1]; arr[i + 1] = arr[i]; arr[i] = tmp;
+            saveState();
+            renderActiveWorkout(container);
+          }
+        });
+      });
+      container.querySelectorAll('[data-e1rm-info]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openPickerOverlay('Что такое 1ПМ?', `
+            <div class="col" style="gap:10px;">
+              <div class="small muted" style="line-height:1.45;">
+                <strong style="color:var(--text);">1ПМ</strong> — это <em>оценочный максимум на 1 повторение</em> по формуле Эпли:<br/>
+                <span class="bold num" style="color:var(--cyan);">1ПМ = вес × (1 + повторы / 30)</span>
+              </div>
+              <div class="glass-inner col" style="padding:11px 12px;gap:5px;">
+                <div class="xs bold" style="color:var(--emerald);">Пример:</div>
+                <div class="xs muted num">• 12.5 кг × 7 повт. → 12.5 × (1 + 7/30) = <strong style="color:var(--text);">15.4 кг на 1 раз</strong></div>
+                <div class="xs muted num">• 15 кг × 6 повт. → 15 × (1 + 6/30) = <strong style="color:var(--text);">18 кг на 1 раз</strong></div>
+                <div class="xs muted num">• Подтягивания (75 кг) + 10 кг × 6 → 85 × 1.2 = <strong style="color:var(--text);">102 кг на 1 раз</strong></div>
+              </div>
+              <div class="xs faint">Пометка «~» ставится при &gt; 12 повторах, где оценка менее точна. Это математический ориентир для отслеживания прогресса.</div>
+              <button type="button" class="btn btn-primary btn-sm" id="e1rm-ok-btn">Понятно</button>
+            </div>
+          `, {
+            center: true,
+            onMount: (b) => { b.querySelector('#e1rm-ok-btn').addEventListener('click', closePickerOverlay); }
+          });
         });
       });
 
@@ -7204,6 +7468,7 @@
               <span class="slider"></span>
             </label>
           </div>
+          <div class="xs faint">На Android таймер считается по системным часам: при выключенном экране сработает звуковое уведомление и вибрация.</div>
 
           <div class="switch-row">
             <div>
@@ -7262,6 +7527,18 @@
           <div id="import-paste-box" class="col hidden">
             <textarea id="import-json-text" class="textarea" placeholder='{"profile": ...}'></textarea>
             <button id="import-paste-apply" type="button" class="btn btn-emerald btn-sm">Применить JSON</button>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <div class="row-between">
+            <div class="settings-group-title">О приложении и обновления</div>
+            <span id="set-upd-status" class="pill xs ${ui.latestUpdate ? 'pill-amber' : 'pill-cyan'}">${ui.latestUpdate ? 'Есть v' + escapeHtml(ui.latestUpdate.version) : 'v' + escapeHtml(APP_VERSION)}</span>
+          </div>
+          <div class="xs muted">Установлена версия <span class="num semi">v${escapeHtml(APP_VERSION)}</span>. Обновление ставится поверх текущей версии с сохранением всех данных.</div>
+          <div class="grid-2">
+            <button id="set-check-upd-btn" type="button" class="btn btn-sm">Проверить обновления</button>
+            <button id="set-open-upd-btn" type="button" class="btn btn-primary btn-sm ${ui.latestUpdate ? '' : 'hidden'}">${ui.latestUpdate ? 'Обновить до v' + escapeHtml(ui.latestUpdate.version) : 'Обновить'}</button>
           </div>
         </div>
 
@@ -7402,6 +7679,42 @@
             const txt = bodyEl.querySelector('#import-json-text').value;
             importFromJsonText(txt);
           });
+
+          const checkUpdBtn = bodyEl.querySelector('#set-check-upd-btn');
+          const openUpdBtn = bodyEl.querySelector('#set-open-upd-btn');
+          const updStatusPill = bodyEl.querySelector('#set-upd-status');
+          if (checkUpdBtn) {
+            checkUpdBtn.addEventListener('click', async () => {
+              checkUpdBtn.disabled = true;
+              const prevTxt = checkUpdBtn.textContent;
+              checkUpdBtn.textContent = 'Проверяем...';
+              const info = await checkForAppUpdate(true);
+              checkUpdBtn.disabled = false;
+              checkUpdBtn.textContent = prevTxt;
+              if (updStatusPill) {
+                if (ui.latestUpdate) {
+                  updStatusPill.className = 'pill xs pill-amber';
+                  updStatusPill.textContent = 'Есть v' + ui.latestUpdate.version;
+                } else if (info && info.upToDate) {
+                  updStatusPill.className = 'pill xs pill-green';
+                  updStatusPill.textContent = 'Актуально v' + APP_VERSION;
+                }
+              }
+              if (openUpdBtn) {
+                if (ui.latestUpdate) {
+                  openUpdBtn.classList.remove('hidden');
+                  openUpdBtn.textContent = 'Обновить до v' + ui.latestUpdate.version;
+                } else {
+                  openUpdBtn.classList.add('hidden');
+                }
+              }
+            });
+          }
+          if (openUpdBtn) {
+            openUpdBtn.addEventListener('click', () => {
+              if (ui.latestUpdate) openUpdateModal(ui.latestUpdate);
+            });
+          }
 
           bodyEl.querySelector('#reset-all-btn').addEventListener('click', () => {
             openGlassConfirm({
@@ -7552,20 +7865,153 @@
         reader.readAsText(file, 'utf-8');
       });
 
-      // Keep dates & sleep prompt synced to phone clock across midnight and resume from background
-      window.addEventListener('focus', () => syncClockAndDates({ refreshUI: true }));
+      // Keep dates & rest timer synced to phone clock across midnight, screen lock, and resume from background
+      const onWake = () => {
+        syncClockAndDates({ refreshUI: true });
+        syncRestTimerFromClock();
+      };
+      window.addEventListener('focus', onWake);
       document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) syncClockAndDates({ refreshUI: true });
+        if (!document.hidden) onWake();
       });
       setInterval(() => syncClockAndDates({ refreshUI: true }), 60000);
       try {
         const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
         if (capApp && typeof capApp.addListener === 'function') {
           capApp.addListener('appStateChange', st => {
-            if (st && st.isActive) syncClockAndDates({ refreshUI: true });
+            if (st && st.isActive) onWake();
           });
         }
       } catch (_) {}
+    }
+
+    // =========================================================================
+    // APP UPDATE CHECK (GitHub Releases)
+    // =========================================================================
+    function parseVersionString(text) {
+      if (typeof text !== 'string') return null;
+      const m = text.match(/\bv?(\d+\.\d+\.\d+)\b/i);
+      return m ? m[1] : null;
+    }
+
+    function compareVersions(a, b) {
+      const pa = String(a || '0.0.0').split('.').map(n => parseInt(n, 10) || 0);
+      const pb = String(b || '0.0.0').split('.').map(n => parseInt(n, 10) || 0);
+      const len = Math.max(pa.length, pb.length);
+      for (let i = 0; i < len; i++) {
+        const va = pa[i] || 0;
+        const vb = pb[i] || 0;
+        if (va > vb) return 1;
+        if (va < vb) return -1;
+      }
+      return 0;
+    }
+
+    function sanitizeUpdateUrl(url, fallback) {
+      const allowedPrefix = 'https://github.com/matveycmdshcmd2003/zaryad-app/';
+      return (typeof url === 'string' && url.startsWith(allowedPrefix)) ? url : fallback;
+    }
+
+    function openUpdateModal(info) {
+      if (!info || !info.version) return;
+      const apkUrl = sanitizeUpdateUrl(info.apkUrl, UPDATE_FALLBACK_APK_URL);
+      const releaseUrl = sanitizeUpdateUrl(info.releaseUrl, UPDATE_RELEASE_URL);
+      openPickerOverlay('Нужно обновить приложение', `
+        <div class="col" style="gap:12px;">
+          <div class="row-between" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:12px 14px;">
+            <div>
+              <div class="xs muted">Установлена</div>
+              <div class="semi num">v${escapeHtml(APP_VERSION)}</div>
+            </div>
+            <div class="muted" style="font-size:18px;">→</div>
+            <div style="text-align:right;">
+              <div class="xs muted">Новая версия</div>
+              <div class="semi num" style="color:var(--cyan);">v${escapeHtml(info.version)}</div>
+            </div>
+          </div>
+          <div class="small muted" style="line-height:1.45;">
+            Вышла более свежая версия «Заряд». Обновление установится поверх текущей версии — все тренировки, вес, сон и настройки сохранятся.
+          </div>
+          <a id="upd-download-link" class="btn btn-primary btn-block" href="${escapeHtml(apkUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;justify-content:center;">Обновить</a>
+          <div class="grid-2">
+            <a id="upd-release-link" class="btn btn-sm" href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;justify-content:center;">Что нового</a>
+            <button id="upd-later-btn" type="button" class="btn btn-sm btn-ghost">Позже</button>
+          </div>
+        </div>
+      `, {
+        center: true,
+        onMount: (bodyEl) => {
+          const dl = bodyEl.querySelector('#upd-download-link');
+          if (dl) {
+            dl.addEventListener('click', () => {
+              setTimeout(closePickerOverlay, 120);
+            });
+          }
+          const later = bodyEl.querySelector('#upd-later-btn');
+          if (later) {
+            later.addEventListener('click', closePickerOverlay);
+          }
+        }
+      });
+    }
+
+    async function checkForAppUpdate(manual) {
+      if (ui.updateChecking) return null;
+      if (typeof fetch !== 'function') {
+        if (manual) toast('Проверка обновлений недоступна в этой среде', 'err');
+        return null;
+      }
+      ui.updateChecking = true;
+      let timer = null;
+      try {
+        let controller = null;
+        if (typeof AbortController === 'function') {
+          controller = new AbortController();
+          timer = setTimeout(() => {
+            try { controller.abort(); } catch (_) {}
+          }, 5000);
+        }
+        const fetchOpts = {
+          headers: { 'Accept': 'application/vnd.github+json' },
+          cache: 'no-store'
+        };
+        if (controller) fetchOpts.signal = controller.signal;
+        const res = await fetch(UPDATE_API_URL, fetchOpts);
+        if (!res || !res.ok) {
+          if (manual) toast('Не удалось проверить обновления (код ' + (res ? res.status : '?') + ')', 'err');
+          return null;
+        }
+        const data = await res.json();
+        const remoteVer = parseVersionString(data && data.name) || parseVersionString(data && data.body);
+        if (!remoteVer) {
+          if (manual) toast('Не удалось определить номер новой версии', 'err');
+          return null;
+        }
+        const assets = Array.isArray(data && data.assets) ? data.assets : [];
+        const apkAsset = assets.find(a => a && a.name === 'zaryad-debug.apk' && typeof a.browser_download_url === 'string');
+        const info = {
+          version: remoteVer,
+          apkUrl: sanitizeUpdateUrl(apkAsset && apkAsset.browser_download_url, UPDATE_FALLBACK_APK_URL),
+          releaseUrl: sanitizeUpdateUrl(data && data.html_url, UPDATE_RELEASE_URL),
+          title: (data && data.name) || ('Заряд v' + remoteVer)
+        };
+        if (compareVersions(remoteVer, APP_VERSION) > 0) {
+          ui.latestUpdate = info;
+          if (manual || (state.profile && state.profile.completed)) {
+            openUpdateModal(info);
+          }
+          return { updateAvailable: true, upToDate: false, info };
+        }
+        ui.latestUpdate = null;
+        if (manual) toast('У тебя установлена последняя версия (v' + APP_VERSION + ')', 'ok');
+        return { updateAvailable: false, upToDate: true, info };
+      } catch (_) {
+        if (manual) toast('Не удалось проверить обновления (проверь интернет)', 'err');
+        return null;
+      } finally {
+        if (timer) clearTimeout(timer);
+        ui.updateChecking = false;
+      }
     }
 
     // Boot
@@ -7573,7 +8019,14 @@
     bindGlobalEvents();
     refresh({ all: true });
     showOnboardingIfNeeded();
+    if (state.restEndAtMs) {
+      ui.restEndAtMs = state.restEndAtMs;
+      ui.restRunning = true;
+      ensureRestTicker();
+      syncRestTimerFromClock();
+    }
     initSleepNotifications();
+    setTimeout(() => checkForAppUpdate(false), 1200);
   })();
   </script>
 </body>
