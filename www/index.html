@@ -1084,12 +1084,15 @@
 
     /* Muscle Map */
     .muscle-stage {
-      padding: 14px 8px;
+      position: relative;
+      padding: 14px 6px 10px;
       border-radius: 20px;
       background:
-        radial-gradient(ellipse at 50% 0%, rgba(92, 225, 255, 0.08), transparent 65%),
-        rgba(5, 9, 19, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.10);
+        radial-gradient(circle at 28% 32%, rgba(92, 225, 255, 0.08), transparent 55%),
+        radial-gradient(circle at 72% 68%, rgba(52, 211, 153, 0.06), transparent 55%),
+        rgba(4, 8, 18, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
@@ -1101,7 +1104,7 @@
       justify-items: center;
     }
 
-    .muscle-stage.single .body-fig { max-width: 240px; }
+    .muscle-stage.single .body-fig { max-width: 268px; }
 
     .body-fig {
       width: 100%;
@@ -1113,27 +1116,47 @@
 
     .body-svg {
       width: 100%;
-      max-width: 205px;
+      max-width: 215px;
       height: auto;
       display: block;
       user-select: none;
     }
 
     .body-silhouette {
-      fill: rgba(255, 255, 255, 0.055);
-      stroke: rgba(255, 255, 255, 0.16);
-      stroke-width: 1.2;
+      stroke: rgba(165, 243, 252, 0.24);
+      stroke-width: 1.25;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+
+    .body-guide {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.09);
+      stroke-width: 0.9;
+      stroke-linecap: round;
+      pointer-events: none;
     }
 
     .muscle-zone {
       cursor: pointer;
-      stroke: rgba(6, 9, 19, 0.72);
-      stroke-width: 1.1;
+      stroke: rgba(5, 10, 22, 0.78);
+      stroke-width: 1.05;
+      stroke-linejoin: round;
+      stroke-linecap: round;
       transition: opacity 0.18s ease, filter 0.18s ease;
     }
 
-    .muscle-zone:hover { opacity: 0.92; filter: brightness(1.16); }
-    .muscle-zone.selected { stroke: #FFFFFF; stroke-width: 2.1; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55)); }
+    .muscle-zone:hover { opacity: 0.94; filter: brightness(1.16); }
+    .muscle-zone.fatigued { filter: drop-shadow(0 0 5px rgba(251, 113, 133, 0.45)); }
+    .muscle-zone.selected { stroke: #FFFFFF; stroke-width: 2; filter: drop-shadow(0 0 8px rgba(92, 225, 255, 0.75)); }
+
+    .muscle-fiber {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.20);
+      stroke-width: 0.75;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
 
     .muscle-chip-grid {
       display: grid;
@@ -1143,10 +1166,9 @@
 
     .muscle-chip {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 9px 11px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 9px 11px 8px;
       border-radius: 14px;
       border: 1px solid rgba(255, 255, 255, 0.10);
       background: rgba(255, 255, 255, 0.04);
@@ -1156,8 +1178,29 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
 
+    .muscle-chip-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .muscle-chip-bar {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .muscle-chip-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
     .muscle-chip:active { transform: scale(0.97); }
-    .muscle-chip-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .muscle-chip-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
     /* Workout active */
     .rest-bar {
@@ -3124,13 +3167,34 @@
 
     function computeDayFatigue(nowMs, todaySleep) {
       const s = state.settings;
-      if (!todaySleep || parseTimeToMin(todaySleep.wakeTime) === null) return { pct: 0, hoursAwake: null };
-      const wakeMin = parseTimeToMin(todaySleep.wakeTime);
-      const wakeMs = parseDateKey(todaySleep.date).getTime() + wakeMin * 60000;
-      if (wakeMs > nowMs) return { pct: 0, hoursAwake: null };
-      const hoursAwake = (nowMs - wakeMs) / 3600000;
-      const pct = clamp((hoursAwake - s.dayFatigueStartHours) * s.dayFatiguePerHour, 0, 20);
-      return { pct: round1(pct), hoursAwake: round1(hoursAwake) };
+      let awakePct = 0;
+      let hoursAwake = null;
+      if (todaySleep && parseTimeToMin(todaySleep.wakeTime) !== null) {
+        const wakeMin = parseTimeToMin(todaySleep.wakeTime);
+        const wakeMs = parseDateKey(todaySleep.date).getTime() + wakeMin * 60000;
+        if (wakeMs <= nowMs) {
+          hoursAwake = (nowMs - wakeMs) / 3600000;
+          awakePct = clamp((hoursAwake - s.dayFatigueStartHours) * s.dayFatiguePerHour, 0, 20);
+        }
+      }
+      // Late-evening circadian wind-down starting 1 h before bedtime reminder (default 22:00 -> 04:00)
+      let nightPct = 0;
+      const bedMin = parseTimeToMin(s.sleepReminderStart);
+      if (bedMin !== null) {
+        const d = new Date(nowMs);
+        const curMin = d.getHours() * 60 + d.getMinutes();
+        const startMin = (bedMin - 60 + 1440) % 1440;
+        const sinceStartMin = (curMin - startMin + 1440) % 1440;
+        if (sinceStartMin <= 6 * 60) {
+          nightPct = clamp((sinceStartMin / 60) * 3, 0, 12);
+        }
+      }
+      const pct = clamp(Math.max(awakePct, nightPct) + Math.min(awakePct, nightPct) * 0.4, 0, 24);
+      return {
+        pct: round1(pct),
+        hoursAwake: hoursAwake !== null ? round1(hoursAwake) : null,
+        isLateNight: nightPct >= 2
+      };
     }
 
     function getRecentFeel(nowMs) {
@@ -3222,9 +3286,11 @@
         ? Math.round(clamp((sleepAvg3 / goalSleep) * 100, 15, 100))
         : 75;
 
-      // Energy: recent "how do you feel now" overrides the morning check-in (1..5 -> 20..100)
+      // Objective model first: sleep + morning energy + trained muscles, minus post-workout & late-day fatigue
       const feelNow = getRecentFeel(nowMs);
-      const energyVal = feelNow ? feelNow.level : (latestSleep ? latestSleep.energy : 3);
+      const morningEnergyVal = latestSleep ? latestSleep.energy : 3;
+      const morningEnergyScore = Math.round(clamp(((morningEnergyVal - 1) / 4) * 80 + 20, 20, 100));
+      const energyVal = feelNow ? feelNow.level : morningEnergyVal;
       const energyScore = Math.round(clamp(((energyVal - 1) / 4) * 80 + 20, 20, 100));
 
       // Muscles: blend of whole-body average and the most fatigued (trained) groups
@@ -3233,15 +3299,27 @@
 
       // Charge index weighted
       const ws = Math.max(0, state.settings.chargeWeightSleep);
-      const we = Math.max(0, state.settings.chargeWeightEnergy) * (feelNow ? 2 : 1);
+      const we = Math.max(0, state.settings.chargeWeightEnergy);
       const wm = Math.max(0, state.settings.chargeWeightMuscles);
       const wSum = ws + we + wm || 1;
-      const chargeBase = (sleepScore * ws + energyScore * we + muscleScore * wm) / wSum;
+      const chargeBase = (sleepScore * ws + morningEnergyScore * we + muscleScore * wm) / wSum;
 
       const systemic = computeSystemicFatigue(nowMs);
-      const systemicApplied = round1(systemic.pct * (feelNow && feelNow.ts >= systemic.lastWorkoutTs ? 0.75 : 1));
+      const systemicApplied = round1(systemic.pct);
       const dayFatigue = computeDayFatigue(nowMs, sleepMap[todayStr] || null);
-      const chargeIndex = Math.round(clamp(chargeBase * (1 - systemicApplied / 100) * (1 - dayFatigue.pct / 100), 0, 100));
+      const objectiveCharge = clamp(chargeBase * (1 - systemicApplied / 100) * (1 - dayFatigue.pct / 100), 0, 100);
+
+      // Real-time self-check («Как ты сейчас?», 1..5):
+      // If you feel more tired than the formula guessed (1–2), trust your body strongly (80%);
+      // if you feel more energized than the formula guessed, boost moderately (45%) so post-workout fatigue isn't masked.
+      const FEEL_TARGETS = [10, 26, 55, 78, 94];
+      let finalCharge = objectiveCharge;
+      if (feelNow) {
+        const feelTarget = FEEL_TARGETS[clamp(feelNow.level, 1, 5) - 1];
+        const feelWeight = feelTarget < objectiveCharge ? 0.80 : 0.45;
+        finalCharge = feelTarget * feelWeight + objectiveCharge * (1 - feelWeight);
+      }
+      const chargeIndex = Math.round(clamp(finalCharge, 0, 100));
 
       const todayProteinGoal = getProteinGoalForDate(todayStr);
       const todayProtein = Math.round(proteinMap[todayStr] || 0);
@@ -4332,6 +4410,7 @@
       // Charge ring geometry
       const charge = c.chargeIndex;
       const chargeColor = charge >= 75 ? '#34D399' : (charge >= 50 ? '#5CE1FF' : (charge >= 35 ? '#FBBF24' : '#FB7185'));
+      const chargeColor2 = charge >= 75 ? '#5CE1FF' : (charge >= 50 ? '#38BDF8' : (charge >= 35 ? '#F59E0B' : '#F43F5E'));
       const chargeLabel = charge >= 80 ? 'Пиковый заряд' : (charge >= 65 ? 'Готов к нагрузке' : (charge >= 45 ? 'Умеренный режим' : 'Нужно восстановление'));
       const r = 84;
       const circ = 2 * Math.PI * r;
@@ -4416,7 +4495,7 @@
               <defs>
                 <linearGradient id="chargeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stop-color="${chargeColor}"/>
-                  <stop offset="100%" stop-color="#5CE1FF"/>
+                  <stop offset="100%" stop-color="${chargeColor2}"/>
                 </linearGradient>
                 <filter id="chargeGlow" x="-30%" y="-30%" width="160%" height="160%">
                   <feGaussianBlur stdDeviation="5" result="blur"/>
@@ -4465,7 +4544,9 @@
                 </div>` : ''}
               ${c.dayFatigue.pct >= 1 ? `
                 <div class="row-between small" style="gap:8px;">
-                  <span class="muted">🌆 Долгий день (на ногах ${formatNumber(c.dayFatigue.hoursAwake, 1)} ч)</span>
+                  <span class="muted">${c.dayFatigue.hoursAwake !== null && c.dayFatigue.hoursAwake >= state.settings.dayFatigueStartHours
+                    ? ('🌆 Долгий день (' + formatNumber(c.dayFatigue.hoursAwake, 1) + ' ч' + (c.dayFatigue.isLateNight ? ', вечер' : '') + ')')
+                    : '🌙 Поздний вечер (пора спать)'}</span>
                   <span class="num bold" style="color:var(--amber);">−${Math.round(c.dayFatigue.pct)}%</span>
                 </div>` : ''}
             </div>
@@ -5300,133 +5381,152 @@
     }
 
     // =========================================================================
-    // TAB 2: «КАРТА МЫШЦ» (Pure anatomical SVG silhouettes)
+    // TAB 2: «КАРТА МЫШЦ» (Sculpted Liquid Glass anatomical SVG silhouettes)
     // =========================================================================
-    function muscleFillAttr(muscleId) {
+    function muscleFillUrl(muscleId, prefix) {
       const r = computed.muscles.readiness[muscleId] ?? 100;
-      if (r <= 40) return '#FB7185';
-      if (r <= 79) return '#FBBF24';
-      return '#34D399';
+      if (r <= 40) return `url(#${prefix}_coral)`;
+      if (r <= 79) return `url(#${prefix}_amber)`;
+      return `url(#${prefix}_green)`;
+    }
+
+    function muscleZoneCls(muscleId) {
+      const r = computed.muscles.readiness[muscleId] ?? 100;
+      return 'muscle-zone' + (r <= 40 ? ' fatigued' : '') + (ui.selectedMuscleId === muscleId ? ' selected' : '');
     }
 
     function muscleOpacity(muscleId) {
       const r = computed.muscles.readiness[muscleId] ?? 100;
-      if (r <= 40) return '0.92';
-      if (r <= 79) return '0.84';
-      return '0.78';
+      if (r <= 40) return '0.96';
+      if (r <= 79) return '0.92';
+      return '0.88';
+    }
+
+    function muscleSvgDefs(prefix) {
+      return `
+        <defs>
+          <linearGradient id="${prefix}_body" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1B2742" stop-opacity="0.92"/>
+            <stop offset="52%" stop-color="#0D1528" stop-opacity="0.90"/>
+            <stop offset="100%" stop-color="#090F1E" stop-opacity="0.94"/>
+          </linearGradient>
+          <linearGradient id="${prefix}_green" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#6EE7B7"/>
+            <stop offset="55%" stop-color="#34D399"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="${prefix}_amber" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#FDE68A"/>
+            <stop offset="55%" stop-color="#FBBF24"/>
+            <stop offset="100%" stop-color="#D97706"/>
+          </linearGradient>
+          <linearGradient id="${prefix}_coral" x1="15%" y1="0%" x2="85%" y2="100%">
+            <stop offset="0%" stop-color="#FDA4AF"/>
+            <stop offset="55%" stop-color="#FB7185"/>
+            <stop offset="100%" stop-color="#E11D48"/>
+          </linearGradient>
+        </defs>
+      `;
+    }
+
+    function svgSymmetricPair(innerHtml) {
+      return `<g>${innerHtml}</g><g transform="translate(220,0) scale(-1,1)">${innerHtml}</g>`;
+    }
+
+    function buildBodySilhouette(prefix) {
+      return `
+        <g class="body-silhouette" fill="url(#${prefix}_body)">
+          <path d="M110 14 C122 14 129 24 128 38 C127 49 119 56 110 56 C101 56 93 49 92 38 C91 24 98 14 110 14 Z"/>
+          <path d="M100 54 L97 68 C91 74 79 76 68 82 C56 87 50 100 49 116 C46 130 41 146 38 158 C34 168 29 182 26 196 C23 206 20 218 19 224 C13 230 12 242 16 249 C19 253 25 250 27 244 C29 238 30 232 29 226 C32 214 41 194 46 178 C50 164 57 148 61 132 C63 122 66 114 70 112 C70 128 74 148 77 166 C78 178 77 190 74 202 C67 216 64 238 66 260 C68 278 72 296 73 308 C72 320 70 332 70 344 C70 362 76 382 79 402 C80 410 78 416 72 421 C68 424 70 429 80 429 L94 429 C98 429 98 422 95 416 C93 402 95 384 96 364 C97 346 97 328 96 312 C97 294 100 264 104 236 C106 228 108 224 110 224 C112 224 114 228 116 236 C120 264 123 294 124 312 C123 328 123 346 124 364 C125 384 127 402 125 416 C122 422 122 429 126 429 L140 429 C150 429 152 424 148 421 C142 416 140 410 141 402 C144 382 150 362 150 344 C150 332 148 320 147 308 C148 296 152 278 154 260 C156 238 153 216 146 202 C143 190 142 178 143 166 C146 148 150 128 150 112 C154 114 157 122 159 132 C163 148 170 164 174 178 C179 194 188 214 191 226 C190 232 191 238 193 244 C195 250 201 253 204 249 C208 242 207 230 201 224 C200 218 197 206 194 196 C191 182 186 168 182 158 C179 146 174 130 171 116 C170 100 164 87 152 82 C141 76 129 74 123 68 L120 54 Z"/>
+        </g>
+      `;
     }
 
     function buildFrontSVG() {
-      const cls = id => 'muscle-zone' + (ui.selectedMuscleId === id ? ' selected' : '');
-      const f = id => `fill="${muscleFillAttr(id)}" fill-opacity="${muscleOpacity(id)}"`;
+      const p = 'mf';
+      const cls = muscleZoneCls;
+      const f = id => `fill="${muscleFillUrl(id, p)}" fill-opacity="${muscleOpacity(id)}"`;
+      const leftSide = `
+        <!-- Side Delt -->
+        <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M66 84 C58 88 53 96 51 112 C56 113 60 111 62 106 C63 98 65 90 66 84 Z"/>
+        <!-- Front Delt -->
+        <path data-muscle="front_delts" class="${cls('front_delts')}" ${f('front_delts')} d="M68 84 C74 80 80 81 82 85 C80 94 76 102 72 109 C68 111 64 111 62 107 C63 97 65 89 68 84 Z"/>
+        <!-- Chest (pectoralis major) -->
+        <path data-muscle="chest" class="${cls('chest')}" ${f('chest')} d="M81 86 C91 81 102 82 108 89 L108 118 C100 126 83 125 74 115 C72 105 74 94 81 86 Z"/>
+        <path class="muscle-fiber" d="M105 97 C96 96 86 98 78 103"/>
+        <path class="muscle-fiber" d="M105 108 C96 107 86 109 78 112"/>
+        <!-- Biceps -->
+        <path data-muscle="biceps" class="${cls('biceps')}" ${f('biceps')} d="M55 115 C61 116 63 125 60 137 C56 149 50 158 45 160 C41 158 41 148 44 136 C47 125 51 117 55 115 Z"/>
+        <path class="muscle-fiber" d="M54 123 C54 132 51 144 47 152"/>
+        <!-- Forearms -->
+        <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M39 165 C45 166 47 174 43 187 C38 201 32 213 28 221 C24 221 22 216 23 209 C27 195 33 178 39 165 Z"/>
+        <path class="muscle-fiber" d="M38 175 C35 186 31 198 28 209"/>
+        <!-- Abs (rectus abdominis + obliques) -->
+        <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M93 128 Q100 126 107 128 Q108 136 107 145 Q100 147 93 145 Q92 136 93 128 Z"/>
+        <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M92 149 Q100 147 107 149 Q108 158 107 167 Q100 169 92 167 Q91 158 92 149 Z"/>
+        <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M93 171 Q100 169 107 171 Q107 183 106 196 C103 205 97 204 94 195 Q92 183 93 171 Z"/>
+        <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M78 134 C83 131 88 133 90 139 L89 187 C88 196 84 200 79 197 C76 183 77 160 78 134 Z"/>
+        <!-- Quads (3 sculpted heads) -->
+        <path data-muscle="quads" class="${cls('quads')}" ${f('quads')} d="M72 213 C66 227 67 252 70 276 C72 292 75 301 79 302 C82 289 83 262 81 233 C80 220 77 213 72 213 Z"/>
+        <path data-muscle="quads" class="${cls('quads')}" ${f('quads')} d="M83 214 C90 213 94 219 96 233 C97 257 94 282 88 298 C84 299 81 287 82 262 C82 240 81 222 83 214 Z"/>
+        <path data-muscle="quads" class="${cls('quads')}" ${f('quads')} d="M98 238 C103 240 104 256 101 276 C98 293 95 304 90 305 C88 302 90 288 93 270 C95 254 96 242 98 238 Z"/>
+        <path class="muscle-fiber" d="M89 226 C90 245 88 269 85 286"/>
+        <!-- Calves (front view) -->
+        <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M75 327 C81 323 89 325 92 335 C94 353 93 372 89 392 L82 394 C77 375 73 353 75 327 Z"/>
+        <path class="muscle-fiber" d="M84 334 C85 352 85 370 84 385"/>
+        <!-- Subtle anatomical guides -->
+        <path class="body-guide" d="M108 75 C98 76 86 78 75 81"/>
+        <ellipse class="body-guide" cx="84" cy="313" rx="6" ry="5"/>
+      `;
       return `
-        <svg class="body-svg" viewBox="0 0 200 410" role="img" aria-label="Карта мышц спереди">
-          <!-- Silhouette base -->
-          <g class="body-silhouette">
-            <ellipse cx="100" cy="30" rx="18" ry="22"/>
-            <path d="M90 50 L110 50 L112 64 L88 64 Z"/>
-            <path d="M62 72 Q100 58 138 72 L149 128 L136 160 L127 210 L132 288 L125 384 L109 384 L105 292 L100 220 L95 292 L91 384 L75 384 L68 288 L73 210 L64 160 L51 128 Z"/>
-            <!-- Arms base -->
-            <path d="M56 76 L37 132 L26 202 L42 206 L54 146 L63 108 Z"/>
-            <path d="M144 76 L163 132 L174 202 L158 206 L146 146 L137 108 Z"/>
-            <!-- Hands & Feet -->
-            <ellipse cx="32" cy="214" rx="7" ry="11"/>
-            <ellipse cx="168" cy="214" rx="7" ry="11"/>
-            <ellipse cx="81" cy="392" rx="11" ry="6"/>
-            <ellipse cx="119" cy="392" rx="11" ry="6"/>
-          </g>
-
-          <!-- Side Delts -->
-          <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M54 78 Q46 86 46 104 L55 104 Q56 90 61 82 Z"/>
-          <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M146 78 Q154 86 154 104 L145 104 Q144 90 139 82 Z"/>
-
-          <!-- Front Delts -->
-          <path data-muscle="front_delts" class="${cls('front_delts')}" ${f('front_delts')} d="M61 78 Q72 72 78 78 L73 103 L56 103 Q55 88 61 78 Z"/>
-          <path data-muscle="front_delts" class="${cls('front_delts')}" ${f('front_delts')} d="M139 78 Q128 72 122 78 L127 103 L144 103 Q145 88 139 78 Z"/>
-
-          <!-- Chest -->
-          <path data-muscle="chest" class="${cls('chest')}" ${f('chest')} d="M77 79 Q88 75 98 83 L98 118 Q81 124 68 114 L70 92 Z"/>
-          <path data-muscle="chest" class="${cls('chest')}" ${f('chest')} d="M123 79 Q112 75 102 83 L102 118 Q119 124 132 114 L130 92 Z"/>
-
-          <!-- Biceps -->
-          <path data-muscle="biceps" class="${cls('biceps')}" ${f('biceps')} d="M47 109 L60 112 L55 152 L41 149 Z"/>
-          <path data-muscle="biceps" class="${cls('biceps')}" ${f('biceps')} d="M153 109 L140 112 L145 152 L159 149 Z"/>
-
-          <!-- Forearms -->
-          <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M39 156 L53 158 L42 203 L28 200 Z"/>
-          <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M161 156 L147 158 L158 203 L172 200 Z"/>
-
-          <!-- Abs (6-pack + obliques) -->
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M84 125 L98 125 L98 145 L83 145 Z"/>
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M102 125 L116 125 L117 145 L102 145 Z"/>
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M83 149 L98 149 L98 169 L84 169 Z"/>
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M102 149 L117 149 L116 169 L102 169 Z"/>
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M85 173 L98 173 L98 199 L89 197 Z"/>
-          <path data-muscle="abs" class="${cls('abs')}" ${f('abs')} d="M102 173 L115 173 L111 197 L102 199 Z"/>
-
-          <!-- Quads -->
-          <path data-muscle="quads" class="${cls('quads')}" ${f('quads')} d="M74 205 L96 212 L94 282 L75 282 L68 242 Z"/>
-          <path data-muscle="quads" class="${cls('quads')}" ${f('quads')} d="M126 205 L104 212 L106 282 L125 282 L132 242 Z"/>
-
-          <!-- Calves (front glimpse) -->
-          <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M74 300 L92 300 L89 356 L76 356 Z"/>
-          <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M126 300 L108 300 L111 356 L124 356 Z"/>
+        <svg class="body-svg" viewBox="0 0 220 440" role="img" aria-label="Карта мышц спереди">
+          ${muscleSvgDefs(p)}
+          ${buildBodySilhouette(p)}
+          <path class="body-guide" d="M110 86 L110 206"/>
+          ${svgSymmetricPair(leftSide)}
         </svg>
       `;
     }
 
     function buildBackSVG() {
-      const cls = id => 'muscle-zone' + (ui.selectedMuscleId === id ? ' selected' : '');
-      const f = id => `fill="${muscleFillAttr(id)}" fill-opacity="${muscleOpacity(id)}"`;
+      const p = 'mb';
+      const cls = muscleZoneCls;
+      const f = id => `fill="${muscleFillUrl(id, p)}" fill-opacity="${muscleOpacity(id)}"`;
+      const leftSide = `
+        <!-- Side Delt -->
+        <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M66 84 C58 88 53 96 51 112 C56 113 60 111 62 106 C63 98 65 90 66 84 Z"/>
+        <!-- Rear Delt -->
+        <path data-muscle="rear_delts" class="${cls('rear_delts')}" ${f('rear_delts')} d="M67 86 C75 81 82 85 84 95 C83 106 75 112 65 111 C63 102 64 92 67 86 Z"/>
+        <!-- Lats (upper/mid trap hood + V-taper lat wing) -->
+        <path data-muscle="lats" class="${cls('lats')}" ${f('lats')} d="M98 62 C102 60 106 60 108 62 L108 128 C102 129 95 122 90 110 C87 100 84 89 81 82 C88 76 94 69 98 62 Z"/>
+        <path data-muscle="lats" class="${cls('lats')}" ${f('lats')} d="M72 114 C78 109 86 110 92 119 C99 129 103 137 107 141 L107 160 C98 162 88 160 80 153 C76 140 72 126 72 114 Z"/>
+        <path class="muscle-fiber" d="M77 123 C84 128 92 136 100 144"/>
+        <path class="muscle-fiber" d="M79 138 C86 142 93 148 101 153"/>
+        <!-- Lower Back (erector spinae) -->
+        <path data-muscle="lower_back" class="${cls('lower_back')}" ${f('lower_back')} d="M84 162 C92 164 102 164 107 162 L107 195 C100 198 89 197 82 192 C81 182 82 171 84 162 Z"/>
+        <path class="muscle-fiber" d="M98 169 L98 190"/>
+        <!-- Triceps (horseshoe: lateral + long head) -->
+        <path data-muscle="triceps" class="${cls('triceps')}" ${f('triceps')} d="M50 116 C56 115 58 124 55 138 C51 149 46 156 42 155 C39 149 42 132 50 116 Z"/>
+        <path data-muscle="triceps" class="${cls('triceps')}" ${f('triceps')} d="M58 115 C63 118 63 130 59 144 C55 155 49 161 46 158 C48 148 54 134 58 115 Z"/>
+        <!-- Forearms -->
+        <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M39 165 C45 166 47 174 43 187 C38 201 32 213 28 221 C24 221 22 216 23 209 C27 195 33 178 39 165 Z"/>
+        <!-- Glutes -->
+        <path data-muscle="glutes" class="${cls('glutes')}" ${f('glutes')} d="M76 198 C86 195 98 197 107 201 L107 232 C98 242 82 243 72 232 C68 220 70 206 76 198 Z"/>
+        <path class="muscle-fiber" d="M80 218 C88 225 97 227 103 224"/>
+        <!-- Hamstrings (biceps femoris + semitendinosus) -->
+        <path data-muscle="hamstrings" class="${cls('hamstrings')}" ${f('hamstrings')} d="M71 241 C78 245 83 247 86 251 C87 270 84 292 79 308 C75 307 72 292 70 272 C69 256 69 247 71 241 Z"/>
+        <path data-muscle="hamstrings" class="${cls('hamstrings')}" ${f('hamstrings')} d="M88 247 C94 244 100 243 103 245 C101 264 98 288 93 308 C88 308 86 294 87 274 C88 260 88 252 88 247 Z"/>
+        <!-- Calves (double-head gastrocnemius + soleus) -->
+        <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M74 326 C78 322 83 322 85 330 C87 344 86 360 83 372 C78 368 74 354 73 340 C73 333 73 329 74 326 Z"/>
+        <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M87 328 C92 324 95 330 96 342 C96 356 93 370 87 376 C84 368 85 352 87 328 Z"/>
+        <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M77 368 C81 374 87 377 92 374 C91 390 89 404 86 412 L82 412 C80 400 78 384 77 368 Z"/>
+      `;
       return `
-        <svg class="body-svg" viewBox="0 0 200 410" role="img" aria-label="Карта мышц сзади">
-          <g class="body-silhouette">
-            <ellipse cx="100" cy="30" rx="18" ry="22"/>
-            <path d="M90 50 L110 50 L112 64 L88 64 Z"/>
-            <path d="M62 72 Q100 58 138 72 L149 128 L136 160 L127 210 L132 288 L125 384 L109 384 L105 292 L100 220 L95 292 L91 384 L75 384 L68 288 L73 210 L64 160 L51 128 Z"/>
-            <path d="M56 76 L37 132 L26 202 L42 206 L54 146 L63 108 Z"/>
-            <path d="M144 76 L163 132 L174 202 L158 206 L146 146 L137 108 Z"/>
-            <ellipse cx="32" cy="214" rx="7" ry="11"/>
-            <ellipse cx="168" cy="214" rx="7" ry="11"/>
-            <ellipse cx="81" cy="392" rx="11" ry="6"/>
-            <ellipse cx="119" cy="392" rx="11" ry="6"/>
-          </g>
-
-          <!-- Side Delts -->
-          <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M54 78 Q46 86 46 104 L55 104 Q56 90 61 82 Z"/>
-          <path data-muscle="side_delts" class="${cls('side_delts')}" ${f('side_delts')} d="M146 78 Q154 86 154 104 L145 104 Q144 90 139 82 Z"/>
-
-          <!-- Rear Delts -->
-          <path data-muscle="rear_delts" class="${cls('rear_delts')}" ${f('rear_delts')} d="M61 78 Q72 73 79 80 L74 103 L56 103 Z"/>
-          <path data-muscle="rear_delts" class="${cls('rear_delts')}" ${f('rear_delts')} d="M139 78 Q128 73 121 80 L126 103 L144 103 Z"/>
-
-          <!-- Lats / Upper Back -->
-          <path data-muscle="lats" class="${cls('lats')}" ${f('lats')} d="M79 80 L98 76 L98 148 L74 148 L67 112 Z"/>
-          <path data-muscle="lats" class="${cls('lats')}" ${f('lats')} d="M121 80 L102 76 L102 148 L126 148 L133 112 Z"/>
-
-          <!-- Lower Back -->
-          <path data-muscle="lower_back" class="${cls('lower_back')}" ${f('lower_back')} d="M78 152 L98 152 L98 186 L76 184 Z"/>
-          <path data-muscle="lower_back" class="${cls('lower_back')}" ${f('lower_back')} d="M102 152 L122 152 L124 184 L102 186 Z"/>
-
-          <!-- Triceps -->
-          <path data-muscle="triceps" class="${cls('triceps')}" ${f('triceps')} d="M47 109 L60 112 L55 152 L41 149 Z"/>
-          <path data-muscle="triceps" class="${cls('triceps')}" ${f('triceps')} d="M153 109 L140 112 L145 152 L159 149 Z"/>
-
-          <!-- Forearms -->
-          <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M39 156 L53 158 L42 203 L28 200 Z"/>
-          <path data-muscle="forearms" class="${cls('forearms')}" ${f('forearms')} d="M161 156 L147 158 L158 203 L172 200 Z"/>
-
-          <!-- Glutes -->
-          <path data-muscle="glutes" class="${cls('glutes')}" ${f('glutes')} d="M72 188 L98 190 L98 228 Q80 232 69 216 Z"/>
-          <path data-muscle="glutes" class="${cls('glutes')}" ${f('glutes')} d="M128 188 L102 190 L102 228 Q120 232 131 216 Z"/>
-
-          <!-- Hamstrings -->
-          <path data-muscle="hamstrings" class="${cls('hamstrings')}" ${f('hamstrings')} d="M71 226 L96 232 L94 286 L75 286 Z"/>
-          <path data-muscle="hamstrings" class="${cls('hamstrings')}" ${f('hamstrings')} d="M129 226 L104 232 L106 286 L125 286 Z"/>
-
-          <!-- Calves -->
-          <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M72 299 L93 299 L90 360 L75 360 Z"/>
-          <path data-muscle="calves" class="${cls('calves')}" ${f('calves')} d="M128 299 L107 299 L110 360 L125 360 Z"/>
+        <svg class="body-svg" viewBox="0 0 220 440" role="img" aria-label="Карта мышц сзади">
+          ${muscleSvgDefs(p)}
+          ${buildBodySilhouette(p)}
+          <path class="body-guide" d="M110 64 L110 226"/>
+          ${svgSymmetricPair(leftSide)}
         </svg>
       `;
     }
@@ -5493,11 +5593,16 @@
               const col = getReadinessColor(r);
               return `
                 <button type="button" class="muscle-chip" data-muscle-open="${m.id}">
-                  <div class="row" style="min-width:0;">
-                    <span class="muscle-chip-dot" style="background:${col};box-shadow:0 0 8px ${col}99;"></span>
-                    <span class="small semi" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(m.short)}</span>
+                  <div class="muscle-chip-top">
+                    <div class="row" style="min-width:0;">
+                      <span class="muscle-chip-dot" style="background:${col};box-shadow:0 0 8px ${col}99;"></span>
+                      <span class="small semi" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(m.short)}</span>
+                    </div>
+                    <span class="bold num small" style="color:${col};">${r}%</span>
                   </div>
-                  <span class="bold num small" style="color:${col};">${r}%</span>
+                  <div class="muscle-chip-bar">
+                    <div class="muscle-chip-bar-fill" style="width:${r}%;background:${col};box-shadow:0 0 6px ${col}66;"></div>
+                  </div>
                 </button>
               `;
             }).join('')}
