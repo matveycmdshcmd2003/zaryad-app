@@ -2603,6 +2603,7 @@
       weightChartDays: 30,
       creatineChartDays: 30,
       selectedExerciseForChart: null,
+      lastTodayKey: todayKey(),
       proteinDate: todayKey(),
       sleepEditDate: todayKey(),
       weightEditDate: todayKey(),
@@ -2932,7 +2933,39 @@
       };
     }
 
+    function syncClockAndDates(opts) {
+      const nowKey = todayKey();
+      const prevKey = ui.lastTodayKey;
+      let changed = false;
+
+      if (prevKey && prevKey !== nowKey) {
+        if (ui.sleepEditDate === prevKey || ui.sleepEditDate > nowKey) ui.sleepEditDate = nowKey;
+        if (ui.weightEditDate === prevKey || ui.weightEditDate > nowKey) ui.weightEditDate = nowKey;
+        if (ui.proteinDate === prevKey || ui.proteinDate > nowKey) ui.proteinDate = nowKey;
+        if (ui.creatineDate === prevKey || ui.creatineDate > nowKey) ui.creatineDate = nowKey;
+        ui.lastTodayKey = nowKey;
+        changed = true;
+      } else {
+        if (!isValidDateKey(ui.sleepEditDate) || ui.sleepEditDate > nowKey) ui.sleepEditDate = nowKey;
+        if (!isValidDateKey(ui.weightEditDate) || ui.weightEditDate > nowKey) ui.weightEditDate = nowKey;
+        if (!isValidDateKey(ui.proteinDate) || ui.proteinDate > nowKey) ui.proteinDate = nowKey;
+        if (!isValidDateKey(ui.creatineDate) || ui.creatineDate > nowKey) ui.creatineDate = nowKey;
+        ui.lastTodayKey = nowKey;
+      }
+
+      if (changed && opts && opts.refreshUI) {
+        refresh({ all: true });
+        syncSleepNotifications({ requestPermission: false });
+      }
+      return changed;
+    }
+
+    function isFutureDateKey(dateStr) {
+      return isValidDateKey(dateStr) && dateStr > todayKey();
+    }
+
     function computeAll() {
+      syncClockAndDates();
       const todayStr = todayKey();
       const nowMs = Date.now();
       const sleepMap = getDailySleepMap();
@@ -3961,9 +3994,12 @@
       const circ = 2 * Math.PI * r;
       const offset = circ * (1 - charge / 100);
 
-      // Selected sleep entry for form (auto-fill bedtime from recent «Я сплю» ack)
-      const sleepFormDate = ui.sleepEditDate || c.todayStr;
+      // Selected sleep entry for form (always synced to phone date, never future!)
+      const todaySleep = c.sleepMap[c.todayStr] || null;
+      const sleepFormDate = (isValidDateKey(ui.sleepEditDate) && ui.sleepEditDate <= c.todayStr) ? ui.sleepEditDate : c.todayStr;
+      ui.sleepEditDate = sleepFormDate;
       const existingSleep = c.sleepMap[sleepFormDate];
+      const isSleepToday = sleepFormDate === c.todayStr;
       const recentAckBed = (
         !existingSleep &&
         sleepFormDate === c.todayStr &&
@@ -4087,17 +4123,36 @@
           <div class="card-head" style="margin-bottom:4px;">
             <div>
               <h2 class="card-title">Утренний чекин</h2>
-              <p class="card-sub">Сон и бодрость · пересчёт через полночь</p>
+              <p class="card-sub">Дата телефона: ${formatDateRu(c.todayStr)} · сейчас ${nowTimeStr()}</p>
             </div>
             <span class="pill ${c.sleepDebt7 >= 4 ? 'pill-coral' : (c.sleepDebt7 >= 2 ? 'pill-amber' : 'pill-green')}">
               Долг 7 дн.: ${formatNumber(c.sleepDebt7, 1)} ч
             </span>
           </div>
 
+          ${isSleepToday
+            ? (!todaySleep
+              ? `<div class="verdict-box" style="border-color:var(--cyan-border);background:rgba(92,225,255,0.10);padding:10px 12px;">
+                   <div class="small bold" style="color:var(--cyan);">Запишите ваш сон за сегодня (${formatDateRu(c.todayStr)})</div>
+                   <div class="xs muted" style="margin-top:2px;">Будущие даты отключены — дата привязана к часам телефона.</div>
+                 </div>`
+              : `<div class="verdict-box ok" style="padding:10px 12px;">
+                   <div class="small bold" style="color:var(--emerald);">Сон за сегодня записан ✓</div>
+                   <div class="xs muted num" style="margin-top:2px;">${todaySleep.bedtime} → ${todaySleep.wakeTime} · ${formatDurationHM(todaySleep.durationHours)} · Бодрость ${todaySleep.energy}/5</div>
+                 </div>`)
+            : `<div class="verdict-box" style="border-color:var(--amber-border);background:rgba(251,191,36,0.09);padding:10px 12px;">
+                 <div class="row-between">
+                   <div>
+                     <div class="small bold" style="color:var(--amber);">Выбран прошлый день: ${formatDateRu(sleepFormDate, true)}</div>
+                   </div>
+                   <button id="sleep-to-today-btn" type="button" class="btn btn-xs">К сегодня</button>
+                 </div>
+               </div>`}
+
           <div style="display:grid;grid-template-columns:1.38fr 0.86fr 0.86fr;gap:8px;">
             <div class="field">
               <label class="field-label" for="sleep-date">Дата</label>
-              <input id="sleep-date" class="input input-sm" type="date" value="${sleepFormDate}">
+              <input id="sleep-date" class="input input-sm" type="date" max="${c.todayStr}" value="${sleepFormDate}">
             </div>
             <div class="field">
               <label class="field-label" for="sleep-bed">Отбой</label>
@@ -4122,7 +4177,9 @@
           </div>
 
           <button id="sleep-save-btn" type="button" class="btn btn-primary btn-block">
-            ${existingSleep ? 'Обновить запись сна' : 'Сохранить чекин'}
+            ${isSleepToday
+              ? (existingSleep ? 'Обновить сон за сегодня' : 'Сохранить сон за сегодня')
+              : (existingSleep ? ('Обновить сон за ' + formatDateRu(sleepFormDate)) : ('Сохранить сон за ' + formatDateRu(sleepFormDate)))}
           </button>
 
           <div class="reminder-strip">
@@ -4159,7 +4216,7 @@
                     <div class="log-item-sub">${formatDurationHM(s.durationHours)} · Бодрость ${s.energy}/5</div>
                   </div>
                   <div class="row" style="gap:5px;">
-                    <button type="button" class="mini-icon-btn" data-sleep-edit="${s.date}" title="Изменить">✎</button>
+                    <button type="button" class="mini-icon-btn" data-sleep-edit="${escapeHtml(s.id)}" title="Изменить">✎</button>
                     <button type="button" class="mini-icon-btn del" data-sleep-del="${s.id}" title="Удалить">✕</button>
                   </div>
                 </div>
@@ -4262,7 +4319,7 @@
           <div class="row" style="align-items:flex-end;">
             <div class="field" style="width:44%;">
               <label class="field-label" for="weight-date">Дата</label>
-              <input id="weight-date" class="input input-sm" type="date" value="${wDateVal}">
+              <input id="weight-date" class="input input-sm" type="date" max="${c.todayStr}" value="${wDateVal}">
             </div>
             <div class="field flex-1">
               <label class="field-label" for="weight-kg">Вес (кг)</label>
@@ -4303,7 +4360,7 @@
                   : 'Цель: ' + formatNumber(getEffectiveWeightKg(pDate), 1) + ' кг × ' + formatNumber(state.settings.proteinPerKg, 2) + ' г/кг'}
               </p>
             </div>
-            <input id="protein-date" class="input input-sm" type="date" value="${pDate}" style="width:136px;">
+            <input id="protein-date" class="input input-sm" type="date" max="${c.todayStr}" value="${pDate}" style="width:136px;">
           </div>
 
           <div class="row-between">
@@ -4412,7 +4469,7 @@
             <div class="row" style="align-items:flex-end;">
               <div class="field" style="width:45%;">
                 <label class="field-label" for="creatine-date">Дата</label>
-                <input id="creatine-date" class="input input-sm" type="date" value="${ui.creatineDate || c.todayStr}">
+                <input id="creatine-date" class="input input-sm" type="date" max="${c.todayStr}" value="${(isValidDateKey(ui.creatineDate) && ui.creatineDate <= c.todayStr) ? ui.creatineDate : c.todayStr}">
               </div>
               <div class="field flex-1">
                 <label class="field-label" for="creatine-grams">Граммы</label>
@@ -4457,11 +4514,25 @@
         sleepDurEl.textContent = formatDurationHM(dur) + ' (' + formatNumber(dur, 2) + ' ч)';
       }
 
-      sleepDateEl.addEventListener('change', () => {
-        if (isValidDateKey(sleepDateEl.value)) {
-          ui.sleepEditDate = sleepDateEl.value;
+      const sleepToTodayBtn = document.getElementById('sleep-to-today-btn');
+      if (sleepToTodayBtn) {
+        sleepToTodayBtn.addEventListener('click', () => {
+          ui.sleepEditDate = todayKey();
           renderToday();
+        });
+      }
+
+      sleepDateEl.addEventListener('change', () => {
+        if (!isValidDateKey(sleepDateEl.value)) return;
+        if (isFutureDateKey(sleepDateEl.value)) {
+          sleepDateEl.value = todayKey();
+          ui.sleepEditDate = todayKey();
+          toast('Нельзя записать сон на будущую дату', 'err');
+          renderToday();
+          return;
         }
+        ui.sleepEditDate = sleepDateEl.value;
+        renderToday();
       });
       sleepBedEl.addEventListener('input', updateSleepPreview);
       sleepWakeEl.addEventListener('input', updateSleepPreview);
@@ -4479,6 +4550,12 @@
         const wt = sleepWakeEl.value;
         if (!isValidDateKey(dt) || parseTimeToMin(bt) === null || parseTimeToMin(wt) === null) {
           toast('Проверь дату и время сна', 'err');
+          return;
+        }
+        if (isFutureDateKey(dt)) {
+          toast('Нельзя записать сон на будущую дату', 'err');
+          sleepDateEl.value = todayKey();
+          ui.sleepEditDate = todayKey();
           return;
         }
         const dur = calcSleepDuration(bt, wt);
@@ -4502,14 +4579,13 @@
       if (cfgBedBtn) cfgBedBtn.addEventListener('click', () => openSettingsModal('settings-sleep-reminder'));
 
       container.querySelectorAll('[data-sleep-edit]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          ui.sleepEditDate = btn.dataset.sleepEdit;
-          renderToday();
-        });
+        btn.addEventListener('click', () => openEditSleepModal(btn.dataset.sleepEdit));
       });
       container.querySelectorAll('[data-sleep-del]').forEach(btn => {
         btn.addEventListener('click', () => {
+          const rec = state.sleepLogs.find(x => x.id === btn.dataset.sleepDel);
           state.sleepLogs = state.sleepLogs.filter(x => x.id !== btn.dataset.sleepDel);
+          if (rec && ui.sleepEditDate === rec.date) ui.sleepEditDate = todayKey();
           refresh({ save: true, all: true });
           toast('Запись сна удалена');
         });
@@ -4537,7 +4613,14 @@
 
       // Weight events
       document.getElementById('weight-date').addEventListener('change', e => {
-        if (isValidDateKey(e.target.value)) ui.weightEditDate = e.target.value;
+        if (!isValidDateKey(e.target.value)) return;
+        if (isFutureDateKey(e.target.value)) {
+          e.target.value = todayKey();
+          ui.weightEditDate = todayKey();
+          toast('Нельзя записать вес на будущую дату', 'err');
+          return;
+        }
+        ui.weightEditDate = e.target.value;
       });
       const cancelW = document.getElementById('weight-cancel-edit');
       if (cancelW) {
@@ -4551,6 +4634,7 @@
         const dt = document.getElementById('weight-date').value;
         const kg = parseDecimal(document.getElementById('weight-kg').value);
         if (!isValidDateKey(dt)) { toast('Укажи корректную дату', 'err'); return; }
+        if (isFutureDateKey(dt)) { toast('Нельзя записать вес на будущую дату', 'err'); return; }
         if (!(kg > 20 && kg <= 300)) { toast('Вес должен быть больше 20 кг', 'err'); return; }
         const rounded = round1(kg);
         if (ui.weightEditId) {
@@ -4589,10 +4673,16 @@
 
       // Protein events
       document.getElementById('protein-date').addEventListener('change', e => {
-        if (isValidDateKey(e.target.value)) {
-          ui.proteinDate = e.target.value;
+        if (!isValidDateKey(e.target.value)) return;
+        if (isFutureDateKey(e.target.value)) {
+          e.target.value = todayKey();
+          ui.proteinDate = todayKey();
+          toast('Нельзя записать белок на будущую дату', 'err');
           renderToday();
+          return;
         }
+        ui.proteinDate = e.target.value;
+        renderToday();
       });
 
       function addProtein(grams, label) {
@@ -4636,12 +4726,20 @@
       // Creatine events
       if (!state.settings.hideCreatine) {
         document.getElementById('creatine-date').addEventListener('change', e => {
-          if (isValidDateKey(e.target.value)) ui.creatineDate = e.target.value;
+          if (!isValidDateKey(e.target.value)) return;
+          if (isFutureDateKey(e.target.value)) {
+            e.target.value = todayKey();
+            ui.creatineDate = todayKey();
+            toast('Нельзя записать креатин на будущую дату', 'err');
+            return;
+          }
+          ui.creatineDate = e.target.value;
         });
         document.getElementById('creatine-add-btn').addEventListener('click', () => {
           const dt = document.getElementById('creatine-date').value;
           const g = parseDecimal(document.getElementById('creatine-grams').value);
           if (!isValidDateKey(dt)) { toast('Укажи корректную дату', 'err'); return; }
+          if (isFutureDateKey(dt)) { toast('Нельзя записать креатин на будущую дату', 'err'); return; }
           if (!(g > 0 && g <= 50)) { toast('Укажи граммы (0.5–50)', 'err'); return; }
           state.creatineLogs.push({ id: uid('cr'), date: dt, grams: round1(g) });
           refresh({ save: true, all: true });
@@ -4657,6 +4755,108 @@
       }
 
       enhanceSelects(container);
+    }
+
+    function openEditSleepModal(sleepIdOrDate) {
+      const log = state.sleepLogs.find(x => x.id === sleepIdOrDate || x.date === sleepIdOrDate);
+      if (!log) {
+        toast('Запись сна не найдена', 'err');
+        return;
+      }
+      const today = todayKey();
+      let energy = Math.round(clamp(safeNum(log.energy, 3), 1, 5));
+
+      openModal('Изменить сон · ' + formatDateRu(log.date, true), `
+        <div class="field">
+          <label class="field-label" for="es-date">Дата (не позже сегодня)</label>
+          <input id="es-date" class="input" type="date" max="${today}" value="${escapeHtml(log.date)}">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="es-bed">Отбой</label>
+            <input id="es-bed" class="input" type="time" value="${escapeHtml(log.bedtime)}">
+          </div>
+          <div class="field">
+            <label class="field-label" for="es-wake">Подъём</label>
+            <input id="es-wake" class="input" type="time" value="${escapeHtml(log.wakeTime)}">
+          </div>
+        </div>
+        <div class="row-between glass-inner" style="padding:10px 12px;">
+          <span class="small muted">Длительность сна</span>
+          <span id="es-dur" class="bold num" style="color:var(--cyan);">${formatDurationHM(calcSleepDuration(log.bedtime, log.wakeTime))} (${formatNumber(calcSleepDuration(log.bedtime, log.wakeTime), 2)} ч)</span>
+        </div>
+        <div class="field">
+          <span class="field-label">Бодрость утром (1–5)</span>
+          <div class="rating-row" id="es-energy-row">
+            ${[1, 2, 3, 4, 5].map(v => `<button type="button" class="rating-btn ${energy === v ? 'active' : ''}" data-es-energy="${v}">${v}</button>`).join('')}
+          </div>
+        </div>
+        <button id="es-save-btn" type="button" class="btn btn-primary btn-block">Сохранить изменения</button>
+        <button id="es-del-btn" type="button" class="btn btn-danger btn-sm btn-block">Удалить запись сна</button>
+      `, {
+        onMount: (bodyEl) => {
+          const dEl = bodyEl.querySelector('#es-date');
+          const bEl = bodyEl.querySelector('#es-bed');
+          const wEl = bodyEl.querySelector('#es-wake');
+          const durEl = bodyEl.querySelector('#es-dur');
+          function upd() {
+            const dur = calcSleepDuration(bEl.value, wEl.value);
+            durEl.textContent = formatDurationHM(dur) + ' (' + formatNumber(dur, 2) + ' ч)';
+          }
+          bEl.addEventListener('input', upd);
+          wEl.addEventListener('input', upd);
+          bodyEl.querySelectorAll('[data-es-energy]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              energy = Number(btn.dataset.esEnergy);
+              bodyEl.querySelectorAll('[data-es-energy]').forEach(b => b.classList.toggle('active', b === btn));
+            });
+          });
+          bodyEl.querySelector('#es-save-btn').addEventListener('click', () => {
+            const dt = dEl.value;
+            const bt = bEl.value;
+            const wt = wEl.value;
+            if (!isValidDateKey(dt) || parseTimeToMin(bt) === null || parseTimeToMin(wt) === null) {
+              toast('Проверь дату и время сна', 'err');
+              return;
+            }
+            if (isFutureDateKey(dt)) {
+              toast('Нельзя перенести сон на будущую дату', 'err');
+              dEl.value = todayKey();
+              return;
+            }
+            const dur = calcSleepDuration(bt, wt);
+            // If moved onto a date that already has a different entry, replace that duplicate cleanly
+            state.sleepLogs = state.sleepLogs.filter(x => x.id === log.id || x.date !== dt);
+            const target = state.sleepLogs.find(x => x.id === log.id);
+            if (target) {
+              target.date = dt;
+              target.bedtime = bt;
+              target.wakeTime = wt;
+              target.durationHours = dur;
+              target.energy = energy;
+            }
+            ui.sleepEditDate = dt;
+            closeModal();
+            refresh({ save: true, all: true });
+            toast('Сон за ' + formatDateRu(dt) + ' обновлён: ' + formatDurationHM(dur), 'ok');
+          });
+          bodyEl.querySelector('#es-del-btn').addEventListener('click', () => {
+            openGlassConfirm({
+              title: 'Удалить запись сна?',
+              message: 'Запись за ' + formatDateRu(log.date, true) + ' будет удалена.',
+              confirmText: 'Удалить',
+              danger: true,
+              onConfirm: () => {
+                state.sleepLogs = state.sleepLogs.filter(x => x.id !== log.id);
+                if (ui.sleepEditDate === log.date) ui.sleepEditDate = todayKey();
+                closeModal();
+                refresh({ save: true, all: true });
+                toast('Запись сна удалена');
+              }
+            });
+          });
+        }
+      });
     }
 
     function openProteinPresetsModal() {
@@ -5701,7 +5901,7 @@
           <div class="row-between">
             <div class="field" style="width:146px;">
               <label class="field-label" for="aw-date">Дата тренировки</label>
-              <input id="aw-date" class="input input-sm" type="date" value="${aw.date || todayKey()}">
+              <input id="aw-date" class="input input-sm" type="date" max="${todayKey()}" value="${aw.date || todayKey()}">
             </div>
             <div class="row" style="padding-top:16px;">
               <button id="aw-cancel-btn" type="button" class="btn btn-danger btn-sm">Отмена</button>
@@ -5843,10 +6043,16 @@
 
       // Bind header & timer events
       document.getElementById('aw-date').addEventListener('change', e => {
-        if (isValidDateKey(e.target.value)) {
-          state.activeWorkout.date = e.target.value;
+        if (!isValidDateKey(e.target.value)) return;
+        if (isFutureDateKey(e.target.value)) {
+          e.target.value = todayKey();
+          state.activeWorkout.date = todayKey();
           saveState();
+          toast('Нельзя указать будущую дату тренировки', 'err');
+          return;
         }
+        state.activeWorkout.date = e.target.value;
+        saveState();
       });
       document.getElementById('rest-minus-btn').addEventListener('click', () => {
         ui.restRemaining = Math.max(0, ui.restRemaining - 15);
@@ -6666,7 +6872,7 @@
             <div class="row" style="align-items:flex-end;">
               <div class="field flex-1">
                 <label class="field-label" for="dist-date">Дата</label>
-                <input id="dist-date" class="input input-sm" type="date" value="${c.todayStr}">
+                <input id="dist-date" class="input input-sm" type="date" max="${c.todayStr}" value="${c.todayStr}">
               </div>
               <button id="dist-add-btn" type="button" class="btn btn-primary btn-sm" style="min-height:36px;">Добавить</button>
             </div>
@@ -6776,6 +6982,7 @@
         if (!name) { toast('Укажи название дистанции', 'err'); return; }
         if (!sec) { toast('Формат времени: мм:сс (например 22:30)', 'err'); return; }
         if (!isValidDateKey(dt)) { toast('Укажи дату', 'err'); return; }
+        if (isFutureDateKey(dt)) { toast('Нельзя указать будущую дату', 'err'); return; }
         state.distanceRecords.push({ id: uid('dist'), name, seconds: sec, date: dt });
         refresh({ save: true, tab: 'history' });
         toast('Результат добавлен', 'ok');
@@ -7344,6 +7551,21 @@
         reader.onerror = () => toast('Не удалось прочитать файл', 'err');
         reader.readAsText(file, 'utf-8');
       });
+
+      // Keep dates & sleep prompt synced to phone clock across midnight and resume from background
+      window.addEventListener('focus', () => syncClockAndDates({ refreshUI: true }));
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) syncClockAndDates({ refreshUI: true });
+      });
+      setInterval(() => syncClockAndDates({ refreshUI: true }), 60000);
+      try {
+        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.addListener === 'function') {
+          capApp.addListener('appStateChange', st => {
+            if (st && st.isActive) syncClockAndDates({ refreshUI: true });
+          });
+        }
+      } catch (_) {}
     }
 
     // Boot
