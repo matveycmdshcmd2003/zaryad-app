@@ -8137,10 +8137,56 @@
       return (typeof url === 'string' && url.startsWith(allowedPrefix)) ? url : fallback;
     }
 
+    function formatInlineMarkdownSafe(text) {
+      let s = escapeHtml(text);
+      // Strip markdown links [label](url) -> label
+      s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1');
+      // Clean inline **bold** and `code`
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:var(--text);font-weight:650;">$1</strong>');
+      s = s.replace(/`([^`]+)`/g, '<span class="num" style="color:var(--cyan);">$1</span>');
+      return s;
+    }
+
+    function renderReleaseNotesHtml(rawNotes) {
+      const src = typeof rawNotes === 'string' ? rawNotes.replace(/\r\n/g, '\n').trim() : '';
+      if (!src) {
+        return '<div class="xs muted">Исправления ошибок и улучшения стабильности.</div>';
+      }
+      const lines = src.slice(0, 1800).split('\n');
+      const items = [];
+      let total = 0;
+      for (let i = 0; i < lines.length && total < 12; i++) {
+        let line = lines[i].trim();
+        if (!line) continue;
+        // Skip blockquotes / duplicate main header lines
+        if (line.startsWith('>')) continue;
+        if (/^#{1,3}\s*/.test(line)) {
+          const h = line.replace(/^#{1,3}\s*/, '').replace(/[⚡✨🚀]/g, '').trim();
+          if (!h || /^заряд\s+v\d/i.test(h)) continue;
+          items.push('<div class="xs bold" style="color:var(--text);margin-top:' + (total ? '6px' : '0') + ';">' + formatInlineMarkdownSafe(h) + '</div>');
+          total++;
+          continue;
+        }
+        const isBullet = /^[-*•]\s+/.test(line);
+        if (isBullet) {
+          line = line.replace(/^[-*•]\s+/, '');
+          items.push('<div style="display:flex;gap:7px;align-items:flex-start;line-height:1.4;"><span style="color:var(--cyan);flex-shrink:0;margin-top:1px;">•</span><span>' + formatInlineMarkdownSafe(line) + '</span></div>');
+        } else {
+          items.push('<div style="line-height:1.4;color:var(--text-secondary);">' + formatInlineMarkdownSafe(line) + '</div>');
+        }
+        total++;
+      }
+      if (!items.length) {
+        return '<div class="xs muted">Исправления ошибок и улучшения стабильности.</div>';
+      }
+      return '<div class="col" style="gap:6px;font-size:12.5px;color:var(--text-secondary);">' + items.join('') + '</div>';
+    }
+
     function openUpdateModal(info) {
       if (!info || !info.version) return;
       const apkUrl = sanitizeUpdateUrl(info.apkUrl, UPDATE_FALLBACK_APK_URL);
       const releaseUrl = sanitizeUpdateUrl(info.releaseUrl, UPDATE_RELEASE_URL);
+      const notesHtml = renderReleaseNotesHtml(info.notes);
       openPickerOverlay('Нужно обновить приложение', `
         <div class="col" style="gap:12px;">
           <div class="row-between" style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:16px;padding:12px 14px;">
@@ -8154,12 +8200,16 @@
               <div class="semi num" style="color:var(--cyan);">v${escapeHtml(info.version)}</div>
             </div>
           </div>
-          <div class="small muted" style="line-height:1.45;">
-            Вышла более свежая версия «Заряд». Обновление установится поверх текущей версии — все тренировки, вес, сон и настройки сохранятся.
+          <div style="background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.11);border-radius:16px;padding:11px 13px;max-height:190px;overflow-y:auto;">
+            <div class="xs bold" style="color:var(--cyan);letter-spacing:0.04em;text-transform:uppercase;margin-bottom:7px;">Что нового</div>
+            ${notesHtml}
+          </div>
+          <div class="xs muted" style="line-height:1.4;">
+            Обновление установится поверх текущей версии — все тренировки, вес, сон и настройки сохранятся.
           </div>
           <a id="upd-download-link" class="btn btn-primary btn-block" href="${escapeHtml(apkUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;justify-content:center;">Обновить</a>
           <div class="grid-2">
-            <a id="upd-release-link" class="btn btn-sm" href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;justify-content:center;">Что нового</a>
+            <a id="upd-release-link" class="btn btn-sm" href="${escapeHtml(releaseUrl)}" target="_blank" rel="noopener noreferrer" style="text-decoration:none;justify-content:center;">На GitHub</a>
             <button id="upd-later-btn" type="button" class="btn btn-sm btn-ghost">Позже</button>
           </div>
         </div>
@@ -8228,7 +8278,8 @@
           version: remoteVer,
           apkUrl: sanitizeUpdateUrl(apkAsset && apkAsset.browser_download_url, UPDATE_FALLBACK_APK_URL),
           releaseUrl: sanitizeUpdateUrl(data && data.html_url, UPDATE_RELEASE_URL),
-          title: (data && data.name) || ('Заряд v' + remoteVer)
+          title: (data && data.name) || ('Заряд v' + remoteVer),
+          notes: typeof (data && data.body) === 'string' ? data.body.trim() : ''
         };
         if (compareVersions(remoteVer, APP_VERSION) > 0) {
           ui.latestUpdate = info;

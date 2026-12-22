@@ -183,9 +183,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TITLE="Заряд v1.0.${{ github.run_number }} (latest)"
-          if gh release view latest >/dev/null 2>&1; then
-            gh release edit latest --title "$TITLE"
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          if [ -s RELEASE_NOTES.md ]; then
+            cp RELEASE_NOTES.md "$NOTES_FILE"
           else
-            gh release create latest --title "$TITLE" --notes "Автосборка APK из main"
+            printf '%s\n' "- Исправления ошибок и улучшения стабильности." > "$NOTES_FILE"
+          fi
+          if gh release view latest >/dev/null 2>&1; then
+            gh release edit latest --title "$TITLE" --notes-file "$NOTES_FILE"
+          else
+            gh release create latest --title "$TITLE" --notes-file "$NOTES_FILE"
           fi
           gh release upload latest zaryad-debug.apk --clobber
