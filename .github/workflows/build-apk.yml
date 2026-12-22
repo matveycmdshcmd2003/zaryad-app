@@ -51,6 +51,67 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply custom Liquid Glass Android launcher icon
+        run: |
+          python3 - <<'PY'
+          import pathlib, struct, zlib
+          from urllib import request
+
+          try:
+              from PIL import Image, ImageDraw
+          except ImportError:
+              import subprocess, sys
+              subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "Pillow"])
+              from PIL import Image, ImageDraw
+
+          full = Image.open("pwa/icons/icon-512.png").convert("RGBA")
+          maskable = Image.open("pwa/icons/icon-maskable-512.png").convert("RGBA")
+          res = pathlib.Path("android/app/src/main/res")
+
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+
+          def make_round(img_rgba, sz):
+              im = img_rgba.resize((sz, sz), Image.LANCZOS).convert("RGBA")
+              m = Image.new("L", (sz, sz), 0)
+              ImageDraw.Draw(m).ellipse([0, 0, sz - 1, sz - 1], fill=255)
+              out = Image.new("RGBA", (sz, sz), (0, 0, 0, 0))
+              out.paste(im, (0, 0), m)
+              return out
+
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              d = res / folder
+              d.mkdir(parents=True, exist_ok=True)
+              full.resize((legacy_sz, legacy_sz), Image.LANCZOS).convert("RGB").save(d / "ic_launcher.png", optimize=True)
+              make_round(full, legacy_sz).save(d / "ic_launcher_round.png", optimize=True)
+              maskable.resize((fg_sz, fg_sz), Image.LANCZOS).convert("RGBA").save(d / "ic_launcher_foreground.png", optimize=True)
+
+          # Set adaptive icon background color to match obsidian #060913
+          val_dir = res / "values"
+          val_dir.mkdir(parents=True, exist_ok=True)
+          bg_xml = val_dir / "ic_launcher_background.xml"
+          bg_xml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#060913</color>\n</resources>\n', encoding="utf-8")
+
+          # Ensure adaptive icon XML references color background & our foreground cleanly
+          anydpi = res / "mipmap-anydpi-v26"
+          anydpi.mkdir(parents=True, exist_ok=True)
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '    <background android:drawable="@color/ic_launcher_background"/>\n'
+              '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+              '</adaptive-icon>\n'
+          )
+          (anydpi / "ic_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+          (anydpi / "ic_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
+          print("Applied custom Liquid Glass launcher icons for all Android densities")
+          PY
+
       - name: Generate gym rest timer alarm WAV
         run: |
           mkdir -p android/app/src/main/res/raw
