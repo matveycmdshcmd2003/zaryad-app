@@ -1817,7 +1817,7 @@
         { id: 'push_ups', name: 'Отжимания от пола', type: 'strength', primary: ['chest'], secondary: ['front_delts', 'triceps', 'abs'] },
         { id: 'cable_fly', name: 'Сведения в кроссовере', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
         { id: 'pec_deck', name: 'Бабочка (тренажёр)', type: 'strength', primary: ['chest'], secondary: ['front_delts'] },
-        { id: 'dips_chest', name: 'Отжимания на брусьях', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'] },
+        { id: 'dips_chest', name: 'Отжимания на брусьях', type: 'strength', primary: ['chest'], secondary: ['triceps', 'front_delts'], bodyweight: true },
 
         // Плечи
         { id: 'ohp_barbell', name: 'Армейский жим стоя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps', 'abs'] },
@@ -1832,7 +1832,7 @@
         { id: 'bent_over_fly', name: 'Махи в наклоне на заднюю дельту', type: 'strength', primary: ['rear_delts'], secondary: ['lower_back', 'lats'] },
 
         // Спина и поясница
-        { id: 'pull_ups', name: 'Подтягивания широким хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
+        { id: 'pull_ups', name: 'Подтягивания широким хватом', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'], bodyweight: true },
         { id: 'lat_pulldown', name: 'Тяга верхнего блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
         { id: 'barbell_row', name: 'Тяга штанги в наклоне', type: 'strength', primary: ['lats'], secondary: ['biceps', 'lower_back', 'rear_delts', 'forearms'] },
         { id: 'seated_cable_row', name: 'Тяга горизонтального блока', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms'] },
@@ -2406,6 +2406,7 @@
       }
 
       if (Array.isArray(raw.exerciseCatalog) && raw.exerciseCatalog.length > 0) {
+        const defaultBWIds = new Set(['pull_ups', 'dips_chest']);
         const cleaned = raw.exerciseCatalog
           .filter(x => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim())
           .map(x => ({
@@ -2413,7 +2414,8 @@
             name: x.name.trim().slice(0, 80),
             type: x.type === 'cardio' ? 'cardio' : 'strength',
             primary: Array.isArray(x.primary) ? x.primary.filter(m => Boolean(MUSCLE_MAP[m])) : [],
-            secondary: Array.isArray(x.secondary) ? x.secondary.filter(m => Boolean(MUSCLE_MAP[m])) : []
+            secondary: Array.isArray(x.secondary) ? x.secondary.filter(m => Boolean(MUSCLE_MAP[m])) : [],
+            bodyweight: typeof x.bodyweight === 'boolean' ? x.bodyweight : defaultBWIds.has(x.id)
           }))
           .filter(x => x.primary.length > 0);
         base.exerciseCatalog = cleaned.length ? cleaned : createDefaultExerciseCatalog();
@@ -3017,7 +3019,21 @@
       return computed;
     }
 
-    // ---- Epley 1RM & Strict PR Detector ----
+    // ---- Bodyweight + Added Weight, Epley 1RM & Strict PR Detector ----
+    function isBodyweightExercise(exerciseId) {
+      const ex = getExercise(exerciseId);
+      return Boolean(ex && ex.bodyweight);
+    }
+
+    function getLoadWeightInfo(exerciseId, addedWeight, dateStr) {
+      const added = Math.max(0, round1(safeNum(addedWeight, 0)));
+      if (isBodyweightExercise(exerciseId)) {
+        const bw = round1(getEffectiveWeightKg(dateStr));
+        return { isBW: true, bw, added, total: round1(bw + added) };
+      }
+      return { isBW: false, bw: 0, added, total: added };
+    }
+
     function calcEpley1RM(weight, reps) {
       const w = Number(weight);
       const r = Number(reps);
@@ -3031,11 +3047,15 @@
         w.exercises.forEach(ex => {
           if (ex.exerciseId === exerciseId && ex.type !== 'cardio' && Array.isArray(ex.sets)) {
             ex.sets.forEach(st => {
-              if (st.done && st.weight > 0 && st.reps > 0) {
+              const load = getLoadWeightInfo(exerciseId, st.weight, w.date);
+              if (st.done && load.total > 0 && st.reps > 0) {
                 sets.push({
-                  weight: st.weight,
+                  weight: load.total,
+                  addedWeight: load.added,
+                  bwWeight: load.bw,
+                  isBW: load.isBW,
                   reps: st.reps,
-                  e1rm: calcEpley1RM(st.weight, st.reps),
+                  e1rm: calcEpley1RM(load.total, st.reps),
                   date: w.date,
                   workoutId: w.id
                 });
@@ -3059,8 +3079,9 @@
       return null;
     }
 
-    function checkIsPR(exerciseId, weight, reps) {
-      const w = Number(weight);
+    function checkIsPR(exerciseId, weight, reps, dateStr) {
+      const load = getLoadWeightInfo(exerciseId, weight, dateStr);
+      const w = load.total;
       const r = Math.round(Number(reps));
       if (!(w > 0) || !(r > 0)) return { isPR: false, reason: '' };
       const past = getPastCompletedSets(exerciseId);
@@ -3070,7 +3091,7 @@
       const maxPast1RM = Math.max.apply(null, past.map(p => p.e1rm));
       const beat1RM = e1rm > maxPast1RM + 1e-6;
 
-      // Best weight at same or greater reps vs any past set, and not dominated
+      // Best total weight at same or greater reps vs any past set, and not dominated
       const dominated = past.some(p => p.weight >= w - 1e-6 && p.reps >= r);
       const beatsAtSameOrMore = past.some(p =>
         (w > p.weight + 1e-6 && r >= p.reps) || (w >= p.weight - 1e-6 && r > p.reps)
@@ -3078,9 +3099,10 @@
       const beatWeightReps = !dominated && beatsAtSameOrMore;
 
       if (beat1RM || beatWeightReps) {
+        const baseReason = beat1RM && beatWeightReps ? '1ПМ и вес/повторы' : (beat1RM ? 'Новый 1ПМ' : 'Лучший вес×повторы');
         return {
           isPR: true,
-          reason: beat1RM && beatWeightReps ? '1ПМ и вес/повторы' : (beat1RM ? 'Новый 1ПМ' : 'Лучший вес×повторы')
+          reason: load.isBW ? (baseReason + ' · ' + formatNumber(w, 1) + ' кг') : baseReason
         };
       }
       return { isPR: false, reason: '' };
@@ -4072,7 +4094,7 @@
             </span>
           </div>
 
-          <div class="grid-3">
+          <div style="display:grid;grid-template-columns:1.38fr 0.86fr 0.86fr;gap:8px;">
             <div class="field">
               <label class="field-label" for="sleep-date">Дата</label>
               <input id="sleep-date" class="input input-sm" type="date" value="${sleepFormDate}">
@@ -5499,6 +5521,7 @@
                 <div class="row-wrap" style="gap:6px;">
                   <span class="bold small">${escapeHtml(ex.name)}</span>
                   <span class="pill xs ${ex.type === 'cardio' ? 'pill-cyan' : ''}">${ex.type === 'cardio' ? 'Кардио/бокс' : 'Силовое'}</span>
+                  ${ex.bodyweight ? '<span class="pill xs pill-amber">Свой вес + кг</span>' : ''}
                 </div>
                 <div class="row-wrap" style="gap:4px;">
                   ${ex.primary.map(m => `<span class="pill xs pill-green">${escapeHtml(getMuscleShort(m))} 100%</span>`).join('')}
@@ -5548,6 +5571,7 @@
 
     function openAddExerciseModal() {
       let type = 'strength';
+      let bodyweight = false;
       const primary = new Set(['chest']);
       const secondary = new Set();
 
@@ -5564,6 +5588,18 @@
               <button type="button" class="seg-btn ${type === 'cardio' ? 'active' : ''}" data-t="cardio">Бокс / кардио</button>
             </div>
           </div>
+          ${type === 'strength' ? `
+            <div class="switch-row">
+              <div>
+                <div class="small semi">Со своим весом (+ доп. кг)</div>
+                <div class="xs muted">Для подтягиваний и брусьев: 0 = вес тела, 10 = +10 кг</div>
+              </div>
+              <label class="switch">
+                <input id="nx-bw" type="checkbox" ${bodyweight ? 'checked' : ''}>
+                <span class="slider"></span>
+              </label>
+            </div>
+          ` : ''}
           <div class="field">
             <span class="field-label">Основные мышцы (100% нагрузки)</span>
             <div class="chip-row">
@@ -5580,10 +5616,15 @@
         `;
 
         const savedNameEl = bodyEl.querySelector('#nx-name');
+        const bwEl = bodyEl.querySelector('#nx-bw');
+        if (bwEl) {
+          bwEl.addEventListener('change', () => { bodyweight = bwEl.checked; });
+        }
         bodyEl.querySelectorAll('#nx-type-seg .seg-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             const val = savedNameEl.value;
             type = btn.dataset.t;
+            if (type !== 'strength') bodyweight = false;
             draw(bodyEl);
             bodyEl.querySelector('#nx-name').value = val;
           });
@@ -5617,7 +5658,8 @@
             name,
             type,
             primary: Array.from(primary),
-            secondary: Array.from(secondary)
+            secondary: Array.from(secondary),
+            bodyweight: type === 'strength' && bodyweight
           });
           closeModal();
           refresh({ save: true, all: true });
@@ -5629,11 +5671,11 @@
     }
 
     // ---- Active Workout Mode ----
-    function formatSet1RMHtml(exerciseId, weight, reps) {
-      const w = Number(weight);
+    function formatSet1RMHtml(exerciseId, weight, reps, dateStr) {
+      const load = getLoadWeightInfo(exerciseId, weight, dateStr);
       const r = Math.round(Number(reps));
-      if (!(w > 0) || !(r > 0)) return '<span class="faint">—</span>';
-      const e = calcEpley1RM(w, r);
+      if (!(load.total > 0) || !(r > 0)) return '<span class="faint">—</span>';
+      const e = calcEpley1RM(load.total, r);
       const approx = r > 12 ? '~' : '';
       return `<span class="num small semi" style="color:var(--cyan);">${approx}${formatNumber(e, 1)}</span>`;
     }
@@ -5724,12 +5766,15 @@
               `;
             }
 
+            const isBW = isBodyweightExercise(exEntry.exerciseId);
+            const curBW = isBW ? round1(getEffectiveWeightKg(aw.date || todayKey())) : 0;
+
             return `
               <div class="workout-ex-card" data-ex-idx="${exIdx}">
                 <div class="row-between" style="align-items:flex-start;">
                   <div style="min-width:0;">
                     <div class="bold" style="font-size:15.5px;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Упражнение'))}</div>
-                    <div class="xs muted">${escapeHtml(primaryTxt)}</div>
+                    <div class="xs muted">${escapeHtml(primaryTxt)}${isBW ? (' · свой вес ~' + formatNumber(curBW, 1) + ' кг') : ''}</div>
                     ${(exEntry.repsLabel || exEntry.note || exEntry.planSummary) ? `
                       <div class="xs" style="color:var(--cyan);opacity:0.88;margin-top:2px;">
                         ${exEntry.repsLabel ? ('Цель: ' + escapeHtml(exEntry.repsLabel) + ' повт.') : ''}
@@ -5747,7 +5792,7 @@
 
                 <div class="set-head">
                   <span>#</span>
-                  <span>Вес (кг)</span>
+                  <span>${isBW ? 'Доп. (кг)' : 'Вес (кг)'}</span>
                   <span>Повт.</span>
                   <span>1ПМ</span>
                   <span>✓</span>
@@ -5756,13 +5801,13 @@
 
                 <div class="col" style="gap:6px;">
                   ${exEntry.sets.map((st, sIdx) => {
-                    const pr = checkIsPR(exEntry.exerciseId, st.weight, st.reps);
+                    const pr = checkIsPR(exEntry.exerciseId, st.weight, st.reps, aw.date || todayKey());
                     return `
                       <div class="set-row ${st.done ? 'done' : ''}" id="set-row-${exIdx}-${sIdx}">
                         <span class="xs muted bold num" style="text-align:center;">${sIdx + 1}</span>
                         <input class="input input-sm" style="text-align:center;padding:6px 3px;font-size:13.5px;" type="number" inputmode="decimal" step="0.5" min="0" data-set-w="${exIdx}:${sIdx}" value="${st.weight}">
                         <input class="input input-sm" style="text-align:center;padding:6px 3px;font-size:13.5px;" type="number" inputmode="numeric" min="0" data-set-r="${exIdx}:${sIdx}" value="${st.reps}">
-                        <div style="text-align:center;" id="set-1rm-${exIdx}-${sIdx}">${formatSet1RMHtml(exEntry.exerciseId, st.weight, st.reps)}</div>
+                        <div style="text-align:center;" id="set-1rm-${exIdx}-${sIdx}">${formatSet1RMHtml(exEntry.exerciseId, st.weight, st.reps, aw.date || todayKey())}</div>
                         <button type="button" class="set-check ${st.done ? 'checked' : ''}" data-set-done="${exIdx}:${sIdx}" aria-label="Отметить подход">✓</button>
                         <button type="button" class="mini-icon-btn del" style="width:26px;height:26px;font-size:12px;" data-set-del="${exIdx}:${sIdx}" title="Удалить подход">✕</button>
                         <div class="set-row-pr ${pr.isPR ? '' : 'hidden'}" id="set-pr-${exIdx}-${sIdx}">
@@ -5916,9 +5961,10 @@
       function updateSetLiveBadges(exIdx, sIdx) {
         const exEntry = state.activeWorkout.exercises[exIdx];
         const st = exEntry.sets[sIdx];
+        const awDate = state.activeWorkout.date || todayKey();
         const e1El = document.getElementById('set-1rm-' + exIdx + '-' + sIdx);
-        if (e1El) e1El.innerHTML = formatSet1RMHtml(exEntry.exerciseId, st.weight, st.reps);
-        const pr = checkIsPR(exEntry.exerciseId, st.weight, st.reps);
+        if (e1El) e1El.innerHTML = formatSet1RMHtml(exEntry.exerciseId, st.weight, st.reps, awDate);
+        const pr = checkIsPR(exEntry.exerciseId, st.weight, st.reps, awDate);
         const prWrap = document.getElementById('set-pr-' + exIdx + '-' + sIdx);
         const prReason = document.getElementById('set-pr-reason-' + exIdx + '-' + sIdx);
         if (prWrap) prWrap.classList.toggle('hidden', !pr.isPR);
@@ -6320,15 +6366,19 @@
         w.exercises.forEach(ex => {
           if (ex.type === 'cardio' || !Array.isArray(ex.sets)) return;
           ex.sets.forEach(st => {
-            if (!st.done || !(st.weight > 0) || !(st.reps > 0)) return;
-            const e1rm = calcEpley1RM(st.weight, st.reps);
+            const load = getLoadWeightInfo(ex.exerciseId, st.weight, w.date);
+            if (!st.done || !(load.total > 0) || !(st.reps > 0)) return;
+            const e1rm = calcEpley1RM(load.total, st.reps);
             const cur = bestByEx[ex.exerciseId];
             if (!cur || e1rm > cur.e1rm) {
               const cat = getExercise(ex.exerciseId);
               bestByEx[ex.exerciseId] = {
                 exerciseId: ex.exerciseId,
                 name: ex.name || (cat ? cat.name : ex.exerciseId),
-                weight: st.weight,
+                weight: load.total,
+                addedWeight: load.added,
+                bwWeight: load.bw,
+                isBW: load.isBW,
                 reps: st.reps,
                 e1rm,
                 date: w.date
@@ -6344,7 +6394,7 @@
       const ids = new Set();
       state.workoutHistory.forEach(w => {
         w.exercises.forEach(ex => {
-          if (ex.type !== 'cardio' && (ex.sets || []).some(s => s.done && s.weight > 0 && s.reps > 0)) {
+          if (ex.type !== 'cardio' && (ex.sets || []).some(s => s.done && getLoadWeightInfo(ex.exerciseId, s.weight, w.date).total > 0 && s.reps > 0)) {
             ids.add(ex.exerciseId);
           }
         });
@@ -6411,10 +6461,10 @@
         sortedHist.forEach(w => {
           w.exercises.forEach(ex => {
             if (ex.exerciseId !== ui.selectedExerciseForChart) return;
-            const valid = (ex.sets || []).filter(s => s.done && s.weight > 0 && s.reps > 0);
+            const valid = (ex.sets || []).filter(s => s.done && getLoadWeightInfo(ex.exerciseId, s.weight, w.date).total > 0 && s.reps > 0);
             if (!valid.length) return;
-            const maxW = Math.max.apply(null, valid.map(s => s.weight));
-            const max1RM = round1(Math.max.apply(null, valid.map(s => calcEpley1RM(s.weight, s.reps))));
+            const maxW = Math.max.apply(null, valid.map(s => getLoadWeightInfo(ex.exerciseId, s.weight, w.date).total));
+            const max1RM = round1(Math.max.apply(null, valid.map(s => calcEpley1RM(getLoadWeightInfo(ex.exerciseId, s.weight, w.date).total, s.reps))));
             exPoints.push({ date: w.date, label: formatDateRu(w.date), maxW, max1RM });
           });
         });
@@ -6585,7 +6635,9 @@
                   <div class="log-item">
                     <div class="log-item-main">
                       <div class="log-item-title">${escapeHtml(r.name)}</div>
-                      <div class="log-item-sub">${formatDateRu(r.date, true)} · ${formatNumber(r.weight, 1)} кг × ${r.reps}</div>
+                      <div class="log-item-sub">${formatDateRu(r.date, true)} · ${r.isBW
+                        ? ('свой ' + formatNumber(r.bwWeight, 1) + (r.addedWeight > 0 ? ' + ' + formatNumber(r.addedWeight, 1) : '') + ' кг')
+                        : (formatNumber(r.weight, 1) + ' кг')} × ${r.reps}</div>
                     </div>
                     <div style="text-align:right;">
                       <div class="bold num" style="color:var(--emerald);">${r.reps > 12 ? '~' : ''}${formatNumber(r.e1rm, 1)} кг</div>
@@ -6678,7 +6730,8 @@
                             return `<div class="xs muted"><strong style="color:var(--text);">${escapeHtml(ex.name)}</strong>: ${ex.minutes} мин, инт. ${ex.intensity}/5 ${ex.done ? '✓' : '(не отм.)'}</div>`;
                           }
                           const doneSets = (ex.sets || []).filter(s => s.done);
-                          return `<div class="xs muted"><strong style="color:var(--text);">${escapeHtml(ex.name)}</strong>: ${doneSets.length ? doneSets.map(s => formatNumber(s.weight, 1) + '×' + s.reps).join(', ') : 'нет выполненных подходов'}</div>`;
+                          const exBW = isBodyweightExercise(ex.exerciseId);
+                          return `<div class="xs muted"><strong style="color:var(--text);">${escapeHtml(ex.name)}</strong>: ${doneSets.length ? doneSets.map(s => exBW ? ((s.weight > 0 ? '+' + formatNumber(s.weight, 1) : 'свой') + '×' + s.reps) : (formatNumber(s.weight, 1) + '×' + s.reps)).join(', ') : 'нет выполненных подходов'}</div>`;
                         }).join('')}
                       </div>
                     ` : ''}
