@@ -47,6 +47,9 @@
       --input-bg: rgba(255, 255, 255, 0.055);
       --input-hover-bg: rgba(255, 255, 255, 0.10);
       --header-icon-bg: rgba(148, 210, 255, 0.09);
+      --header-bg: rgba(6, 13, 28, 0.92);
+      --header-glass-bg: rgba(6, 13, 28, 0.72);
+      --header-border: rgba(165, 220, 255, 0.12);
       --pill-bg: rgba(255, 255, 255, 0.08);
       --tabbar-bg: rgba(11, 22, 43, 0.90);
       --tabbar-glass-bg: rgba(11, 23, 46, 0.72);
@@ -143,6 +146,9 @@
       --glass-border: rgba(134, 239, 200, 0.16);
       --glass-border-strong: rgba(134, 239, 200, 0.24);
       --header-icon-bg: rgba(110, 231, 183, 0.09);
+      --header-bg: rgba(4, 15, 12, 0.92);
+      --header-glass-bg: rgba(4, 15, 12, 0.72);
+      --header-border: rgba(134, 239, 200, 0.13);
       --tabbar-bg: rgba(8, 24, 19, 0.90);
       --tabbar-glass-bg: rgba(8, 26, 20, 0.72);
       --tabbar-border: rgba(134, 239, 200, 0.20);
@@ -203,6 +209,9 @@
       --glass-border: rgba(255, 205, 168, 0.16);
       --glass-border-strong: rgba(255, 205, 168, 0.24);
       --header-icon-bg: rgba(253, 186, 116, 0.10);
+      --header-bg: rgba(17, 10, 8, 0.92);
+      --header-glass-bg: rgba(17, 10, 8, 0.72);
+      --header-border: rgba(255, 205, 168, 0.13);
       --tabbar-bg: rgba(26, 15, 11, 0.90);
       --tabbar-glass-bg: rgba(28, 16, 12, 0.72);
       --tabbar-border: rgba(255, 205, 168, 0.20);
@@ -264,6 +273,9 @@
       --glass-border: rgba(255, 255, 255, 0.11);
       --glass-border-strong: rgba(255, 255, 255, 0.17);
       --header-icon-bg: rgba(255, 255, 255, 0.07);
+      --header-bg: rgba(7, 8, 11, 0.92);
+      --header-glass-bg: rgba(7, 8, 11, 0.74);
+      --header-border: rgba(255, 255, 255, 0.09);
       --tabbar-bg: rgba(20, 22, 28, 0.90);
       --tabbar-glass-bg: rgba(22, 24, 31, 0.68);
       --tabbar-border: rgba(255, 255, 255, 0.15);
@@ -348,6 +360,9 @@
       --input-bg: rgba(255, 255, 255, 0.78);
       --input-hover-bg: rgba(255, 255, 255, 0.96);
       --header-icon-bg: rgba(255, 255, 255, 0.78);
+      --header-bg: rgba(234, 241, 250, 0.92);
+      --header-glass-bg: rgba(234, 241, 250, 0.74);
+      --header-border: rgba(15, 23, 42, 0.08);
       --pill-bg: rgba(15, 23, 42, 0.055);
       --tabbar-bg: rgba(255, 255, 255, 0.90);
       --tabbar-glass-bg: rgba(255, 255, 255, 0.72);
@@ -548,7 +563,18 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: calc(var(--safe-top) + 10px) 0 10px;
+      margin: 0 calc(max(14px, var(--safe-right)) * -1) 6px calc(max(14px, var(--safe-left)) * -1);
+      padding: calc(var(--safe-top) + 10px) max(14px, var(--safe-right)) 10px max(14px, var(--safe-left));
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--header-border);
+    }
+
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      .app-header {
+        background: var(--header-glass-bg);
+        -webkit-backdrop-filter: blur(26px) saturate(185%);
+        backdrop-filter: blur(26px) saturate(185%);
+      }
     }
 
     .header-bar {
@@ -1351,9 +1377,9 @@
       background: var(--surface-subtle);
     }
 
-    .verdict-box.ok { border-color: var(--emerald-border); background: rgba(52, 211, 153, 0.09); }
-    .verdict-box.caution { border-color: var(--amber-border); background: rgba(251, 191, 36, 0.09); }
-    .verdict-box.rest { border-color: var(--coral-border); background: rgba(251, 113, 133, 0.10); }
+    .verdict-box.ok { border-color: var(--emerald-border); background: var(--emerald-soft); }
+    .verdict-box.caution { border-color: var(--amber-border); background: var(--amber-soft); }
+    .verdict-box.rest { border-color: var(--coral-border); background: var(--coral-soft); }
 
     /* Floating Liquid Glass Bottom Tab Bar */
     .tabbar-wrap {
@@ -1537,7 +1563,7 @@
     /* Workout active */
     .rest-bar {
       position: sticky;
-      top: calc(var(--safe-top) + 68px);
+      top: calc(var(--safe-top) + 74px);
       z-index: 30;
       padding: 10px 12px;
       border-radius: 18px;
@@ -2393,7 +2419,7 @@
         { id: 'machine_shoulder_press', name: 'Тренажёр жим на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
         { id: 'hammer_shoulder_press', name: 'Жим в хаммере на плечи', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
         { id: 'smith_shoulder_press', name: 'Жим в Смите сидя', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
-        { id: 'arnold_press', name: 'Жим Арнольда', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 50, side_delts: 25, triceps: 25 } },
+        { id: 'arnold_press', name: 'Жим Арнольда', type: 'strength', primary: ['front_delts'], secondary: ['side_delts', 'triceps'], muscles: { front_delts: 45, side_delts: 35, triceps: 20 } },
         { id: 'front_raise_db', name: 'Подъём гантелей перед собой', type: 'strength', primary: ['front_delts'], secondary: ['side_delts'], muscles: { front_delts: 80, side_delts: 20 } },
         { id: 'front_raise_plate', name: 'Подъём блина перед собой', type: 'strength', primary: ['front_delts'], secondary: ['forearms'], muscles: { front_delts: 85, forearms: 15 } },
         { id: 'lateral_raise', name: 'Махи гантелями в стороны', type: 'strength', primary: ['side_delts'], secondary: ['front_delts', 'forearms'], muscles: { side_delts: 80, front_delts: 10, forearms: 10 } },
@@ -2425,7 +2451,7 @@
         { id: 'db_one_arm_row', name: 'Тяга гантели одной рукой', type: 'strength', primary: ['lats'], secondary: ['biceps', 'rear_delts', 'forearms', 'abs'], muscles: { lats: 55, biceps: 20, rear_delts: 10, forearms: 10, abs: 5 } },
         { id: 'shrugs_barbell', name: 'Шраги со штангой (трапеции)', type: 'strength', primary: ['lats'], secondary: ['forearms'], muscles: { lats: 80, forearms: 20 } },
         { id: 'shrugs_db', name: 'Шраги с гантелями / в тренажёре', type: 'strength', primary: ['lats'], secondary: ['forearms'], muscles: { lats: 80, forearms: 20 } },
-        { id: 'deadlift', name: 'Становая тяга классическая', type: 'strength', primary: ['lower_back', 'glutes', 'hamstrings'], secondary: ['quads', 'lats', 'forearms'], muscles: { lower_back: 25, glutes: 25, hamstrings: 25, quads: 10, lats: 10, forearms: 5 } },
+        { id: 'deadlift', name: 'Становая тяга классическая', type: 'strength', primary: ['lower_back', 'glutes', 'hamstrings'], secondary: ['quads', 'lats', 'forearms'], muscles: { glutes: 30, hamstrings: 25, lower_back: 20, quads: 10, lats: 10, forearms: 5 } },
         { id: 'back_extension', name: 'Гиперэкстензия', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
         { id: 'back_extension_machine', name: 'Разгибание спины в тренажёре', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
         { id: 'good_morning', name: 'Наклоны со штангой (Good Morning)', type: 'strength', primary: ['lower_back'], secondary: ['glutes', 'hamstrings'], muscles: { lower_back: 50, glutes: 25, hamstrings: 25 } },
@@ -2452,7 +2478,7 @@
         { id: 'cable_overhead_triceps', name: 'Разгибания из-за головы в блоке (канат)', type: 'strength', primary: ['triceps'], secondary: ['abs'], muscles: { triceps: 90, abs: 10 } },
         { id: 'wrist_curl', name: 'Сгибания кистей со штангой', type: 'strength', primary: ['forearms'], secondary: [], muscles: { forearms: 100 } },
         { id: 'reverse_wrist_curl', name: 'Разгибания кистей обратным хватом', type: 'strength', primary: ['forearms'], secondary: [], muscles: { forearms: 100 } },
-        { id: 'farmers_walk', name: 'Прогулка фермера', type: 'strength', primary: ['forearms'], secondary: ['abs', 'lower_back', 'calves'], muscles: { forearms: 55, abs: 15, lower_back: 15, calves: 15 } },
+        { id: 'farmers_walk', name: 'Прогулка фермера', type: 'strength', primary: ['forearms'], secondary: ['lats', 'abs', 'lower_back', 'calves'], muscles: { forearms: 45, lats: 20, abs: 15, lower_back: 10, calves: 10 } },
 
         // Кор / пресс
         { id: 'hanging_leg_raise', name: 'Подъём ног в висе', type: 'strength', primary: ['abs'], secondary: ['forearms'], muscles: { abs: 80, forearms: 20 } },
@@ -2476,7 +2502,7 @@
         { id: 'goblet_squat', name: 'Гоблет-приседания с гантелью', type: 'strength', primary: ['quads'], secondary: ['glutes', 'abs'], muscles: { quads: 55, glutes: 30, abs: 15 } },
         { id: 'leg_extension', name: 'Разгибания ног сидя', type: 'strength', primary: ['quads'], secondary: [], muscles: { quads: 100 } },
         { id: 'rdl', name: 'Румынская тяга', type: 'strength', primary: ['hamstrings'], secondary: ['glutes', 'lower_back', 'forearms'], muscles: { hamstrings: 50, glutes: 25, lower_back: 15, forearms: 10 } },
-        { id: 'sumo_deadlift', name: 'Становая тяга сумо', type: 'strength', primary: ['glutes', 'hamstrings'], secondary: ['quads', 'lower_back', 'forearms'], muscles: { glutes: 30, hamstrings: 25, quads: 25, lower_back: 15, forearms: 5 } },
+        { id: 'sumo_deadlift', name: 'Становая тяга сумо', type: 'strength', primary: ['glutes', 'quads'], secondary: ['hamstrings', 'lower_back', 'forearms'], muscles: { glutes: 35, quads: 30, hamstrings: 15, lower_back: 15, forearms: 5 } },
         { id: 'leg_curl', name: 'Сгибания ног лёжа', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
         { id: 'seated_leg_curl', name: 'Сгибания ног сидя в тренажёре', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
         { id: 'standing_leg_curl', name: 'Сгибания ног стоя (по одной)', type: 'strength', primary: ['hamstrings'], secondary: ['calves'], muscles: { hamstrings: 85, calves: 15 } },
@@ -2549,6 +2575,12 @@
       return exact
         .map(x => ({ id: x.id, pct: x.pct, isPrimary: x.isPrimary }))
         .sort((a, b) => (b.pct - a.pct) || (b.isPrimary - a.isPrimary));
+    }
+
+    function formatMuscleSplitText(ex) {
+      return getExerciseMuscleSplit(ex)
+        .map(ms => getMuscleShort(ms.id) + ' ' + ms.pct + '%')
+        .join(' · ');
     }
 
     function makeUniformSetPlan(sets, reps, weight) {
@@ -3175,6 +3207,9 @@
               type: ex.type === 'cardio' ? 'cardio' : 'strength',
               primary: Array.isArray(ex.primary) ? ex.primary.filter(m => Boolean(MUSCLE_MAP[m])) : undefined,
               secondary: Array.isArray(ex.secondary) ? ex.secondary.filter(m => Boolean(MUSCLE_MAP[m])) : undefined,
+              muscles: (ex.muscles && typeof ex.muscles === 'object' && !Array.isArray(ex.muscles))
+                ? Object.fromEntries(Object.entries(ex.muscles).filter(([k, v]) => Boolean(MUSCLE_MAP[k]) && Number.isFinite(Number(v)) && Number(v) > 0).map(([k, v]) => [k, Number(v)]))
+                : undefined,
               sets: Array.isArray(ex.sets) ? ex.sets.map(st => ({
                 weight: Math.max(0, round1(safeNum(st.weight, 0))),
                 reps: Math.max(0, Math.round(safeNum(st.reps, 0))),
@@ -3273,19 +3308,17 @@
           existingById[defEx.id] = defEx;
           changed = true;
         } else {
-          // Backfill exact 100%-normalized splits on built-in exercises without touching custom user exercises
-          if (!cur.muscles && defEx.muscles) {
-            cur.muscles = Object.assign({}, defEx.muscles);
-            changed = true;
-          }
-          if (defEx.id === 'deadlift' && (!cur.primary || cur.primary.length < 3)) {
+          // Always sync built-in exercise splits (primary/secondary/muscles) without touching custom user exercises
+          const sameArr = (a, b) => Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => v === b[i]);
+          const sameMap = (a, b) => {
+            if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+            const ka = Object.keys(a).sort();
+            const kb = Object.keys(b).sort();
+            return ka.length === kb.length && ka.every((k, i) => k === kb[i] && Number(a[k]) === Number(b[k]));
+          };
+          if (defEx.muscles && (!sameArr(cur.primary, defEx.primary) || !sameArr(cur.secondary, defEx.secondary) || !sameMap(cur.muscles, defEx.muscles))) {
             cur.primary = defEx.primary.slice();
             cur.secondary = defEx.secondary.slice();
-            cur.muscles = Object.assign({}, defEx.muscles);
-            changed = true;
-          }
-          if (defEx.id === 'captain_chair_raise' && cur.secondary && cur.secondary.length > 0) {
-            cur.secondary = [];
             cur.muscles = Object.assign({}, defEx.muscles);
             changed = true;
           }
@@ -4022,10 +4055,12 @@
       if (!cur || !cur.primary.length) return [];
       const primarySet = new Set(cur.primary);
 
-      const candidates = state.exerciseCatalog.filter(ex => {
+      const allMatches = state.exerciseCatalog.filter(ex => {
         if (ex.id === cur.id) return false;
         return ex.primary.some(m => primarySet.has(m));
       });
+      const sameTypeMatches = allMatches.filter(ex => (ex.type || 'strength') === (cur.type || 'strength'));
+      const candidates = sameTypeMatches.length ? sameTypeMatches : allMatches;
 
       const scored = candidates.map(ex => {
         const sec = ex.secondary || [];
@@ -4601,6 +4636,13 @@
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('active', panel.id === 'tab-' + tab);
       });
+      if (tab === 'today' || tab === 'muscles' || tab === 'history') {
+        computeAll();
+        updateHeader();
+        if (tab === 'today') renderToday();
+        else if (tab === 'muscles') renderMuscles();
+        else if (tab === 'history') renderHistory();
+      }
       window.scrollTo({ top: 0, behavior: 'auto' });
     }
 
@@ -5139,7 +5181,7 @@
 
           ${isSleepToday
             ? (!todaySleep
-              ? `<div class="verdict-box" style="border-color:var(--cyan-border);background:rgba(92,225,255,0.10);padding:10px 12px;">
+              ? `<div class="verdict-box" style="border-color:var(--cyan-border);background:var(--cyan-soft);padding:10px 12px;">
                    <div class="small bold" style="color:var(--cyan);">Запишите ваш сон за сегодня (${formatDateRu(c.todayStr)})</div>
                    <div class="xs muted" style="margin-top:2px;">Будущие даты отключены — дата привязана к часам телефона.</div>
                  </div>`
@@ -5147,7 +5189,7 @@
                    <div class="small bold" style="color:var(--emerald);">Сон за сегодня записан ✓</div>
                    <div class="xs muted num" style="margin-top:2px;">${todaySleep.bedtime} → ${todaySleep.wakeTime} · ${formatDurationHM(todaySleep.durationHours)} · Бодрость ${todaySleep.energy}/5</div>
                  </div>`)
-            : `<div class="verdict-box" style="border-color:var(--amber-border);background:rgba(251,191,36,0.09);padding:10px 12px;">
+            : `<div class="verdict-box" style="border-color:var(--amber-border);background:var(--amber-soft);padding:10px 12px;">
                  <div class="row-between">
                    <div>
                      <div class="small bold" style="color:var(--amber);">Выбран прошлый день: ${formatDateRu(sleepFormDate, true)}</div>
@@ -5469,7 +5511,7 @@
                 <span class="num">${formatNumber(crSat, 1)}% (макс. +${formatNumber(cr.maxExcess, 1)} г)</span>
               </div>
               <div class="progress-track">
-                <div class="progress-fill" style="width:${crSat.toFixed(1)}%;background:linear-gradient(90deg, #64D2FF, #30D158);"></div>
+                <div class="progress-fill" style="width:${crSat.toFixed(1)}%;background:linear-gradient(90deg, var(--cyan), var(--emerald));"></div>
               </div>
             </div>
 
@@ -6159,13 +6201,13 @@
                 <button type="button" class="muscle-chip" data-muscle-open="${m.id}">
                   <div class="muscle-chip-top">
                     <div class="row" style="min-width:0;">
-                      <span class="muscle-chip-dot" style="background:${col};box-shadow:0 0 8px ${col}99;"></span>
+                      <span class="muscle-chip-dot" style="background:${col};"></span>
                       <span class="small semi" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(m.short)}</span>
                     </div>
                     <span class="bold num small" style="color:${col};">${r}%</span>
                   </div>
                   <div class="muscle-chip-bar">
-                    <div class="muscle-chip-bar-fill" style="width:${r}%;background:${col};box-shadow:0 0 6px ${col}66;"></div>
+                    <div class="muscle-chip-bar-fill" style="width:${r}%;background:${col};"></div>
                   </div>
                 </button>
               `;
@@ -6219,7 +6261,7 @@
           </div>
 
           <div class="progress-track">
-            <div class="progress-fill" style="width:${r}%;background:${col};box-shadow:0 0 12px ${col}66;"></div>
+            <div class="progress-fill" style="width:${r}%;background:${col};"></div>
           </div>
 
           <div class="settings-group">
@@ -6331,7 +6373,7 @@
       const allSameW = plan.every(sp => Math.abs(sp.weight - first.weight) < 1e-6);
       const allSameR = plan.every(sp => sp.reps === first.reps);
       const hasNonZeroW = plan.some(sp => sp.weight > 0);
-      const isPullupLike = ex && (ex.id === 'pull_ups' || ex.id === 'dips_chest' || ex.id === 'calf_machine');
+      const isPullupLike = Boolean(ex && (isBodyweightExercise(ex.id) || ex.id === 'calf_machine'));
 
       if (allSameW && allSameR) {
         const repPart = it.repsLabel ? it.repsLabel : String(first.reps);
@@ -6770,22 +6812,24 @@
           </div>
         </div>
 
-        <div class="log-list">
-          ${filtered.map(ex => `
-            <div class="log-item" style="align-items:flex-start;padding:11px 12px;">
-              <div class="log-item-main col" style="gap:5px;">
-                <div class="row-wrap" style="gap:6px;">
-                  <span class="bold small">${escapeHtml(ex.name)}</span>
-                  <span class="pill xs ${ex.type === 'cardio' ? 'pill-cyan' : ''}">${ex.type === 'cardio' ? 'Кардио/бокс' : 'Силовое'}</span>
-                  ${ex.bodyweight ? '<span class="pill xs pill-amber">Свой вес + кг</span>' : ''}
+        <div class="glass card" style="padding:4px 12px;">
+          <div class="log-list">
+            ${filtered.map(ex => `
+              <div class="log-item" style="align-items:flex-start;padding:11px 2px;">
+                <div class="log-item-main col" style="gap:5px;">
+                  <div class="row-wrap" style="gap:6px;">
+                    <span class="bold small">${escapeHtml(ex.name)}</span>
+                    <span class="pill xs ${ex.type === 'cardio' ? 'pill-cyan' : ''}">${ex.type === 'cardio' ? 'Кардио/бокс' : 'Силовое'}</span>
+                    ${ex.bodyweight ? '<span class="pill xs pill-amber">Свой вес + кг</span>' : ''}
+                  </div>
+                  <div class="row-wrap" style="gap:4px;">
+                    ${getExerciseMuscleSplit(ex).map(ms => `<span class="pill xs ${ms.isPrimary ? 'pill-green' : ''}">${escapeHtml(getMuscleShort(ms.id))} ${ms.pct}%</span>`).join('')}
+                  </div>
                 </div>
-                <div class="row-wrap" style="gap:4px;">
-                  ${getExerciseMuscleSplit(ex).map(ms => `<span class="pill xs ${ms.isPrimary ? 'pill-green' : ''}">${escapeHtml(getMuscleShort(ms.id))} ${ms.pct}%</span>`).join('')}
-                </div>
+                <button type="button" class="mini-icon-btn del" data-ex-del="${escapeHtml(ex.id)}" title="Удалить">✕</button>
               </div>
-              <button type="button" class="mini-icon-btn del" data-ex-del="${escapeHtml(ex.id)}" title="Удалить">✕</button>
-            </div>
-          `).join('') || '<div class="empty-state">Упражнений по фильтру не найдено.</div>'}
+            `).join('') || '<div class="empty-state" style="margin:10px 0;">Упражнений по фильтру не найдено.</div>'}
+          </div>
         </div>
       `;
 
@@ -6867,6 +6911,19 @@
               ${MUSCLE_GROUPS.map(m => `<button type="button" class="chip ${secondary.has(m.id) ? 'active' : ''}" data-sec="${m.id}">${escapeHtml(m.short)}</button>`).join('')}
             </div>
           </div>
+          ${(() => {
+            const previewSplit = getExerciseMuscleSplit({ primary: Array.from(primary), secondary: Array.from(secondary) });
+            return `
+              <div class="glass-inner col" style="padding:10px 12px;gap:6px;">
+                <span class="xs bold muted">Распределение нагрузки (всего 100%)</span>
+                <div class="row-wrap" style="gap:4px;">
+                  ${previewSplit.length
+                    ? previewSplit.map(ms => `<span class="pill xs ${ms.isPrimary ? 'pill-green' : ''}">${escapeHtml(getMuscleShort(ms.id))} ${ms.pct}%</span>`).join('')
+                    : '<span class="xs faint">Выбери хотя бы одну основную мышцу</span>'}
+                </div>
+              </div>
+            `;
+          })()}
           <button id="nx-save" type="button" class="btn btn-primary btn-block">Добавить в каталог</button>
         `;
 
@@ -6908,12 +6965,17 @@
           const name = bodyEl.querySelector('#nx-name').value.trim();
           if (!name) { toast('Укажи название упражнения', 'err'); return; }
           if (primary.size === 0) { toast('Выбери хотя бы одну основную мышцу', 'err'); return; }
+          const primArr = Array.from(primary);
+          const secArr = Array.from(secondary);
+          const splitMap = {};
+          getExerciseMuscleSplit({ primary: primArr, secondary: secArr }).forEach(ms => { splitMap[ms.id] = ms.pct; });
           state.exerciseCatalog.push({
             id: uid('ex'),
             name,
             type,
-            primary: Array.from(primary),
-            secondary: Array.from(secondary),
+            primary: primArr,
+            secondary: secArr,
+            muscles: splitMap,
             bodyweight: type === 'strength' && bodyweight
           });
           closeModal();
@@ -6983,7 +7045,7 @@
         <div id="aw-exercises" class="col">
           ${aw.exercises.map((exEntry, exIdx) => {
             const cat = getExercise(exEntry.exerciseId);
-            const primaryTxt = cat ? cat.primary.map(m => getMuscleShort(m) + ' ' + computed.muscles.readiness[m] + '%').join(', ') : '';
+            const splitTxt = formatMuscleSplitText(cat || exEntry);
             const alts = getReplacementAlternatives(exEntry.exerciseId, 3);
 
             if (exEntry.type === 'cardio') {
@@ -6993,7 +7055,7 @@
                     <div class="row-between" style="align-items:flex-start;">
                       <div style="min-width:0;flex:1;">
                         <div class="bold" style="font-size:15.5px;line-height:1.25;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Кардио'))}</div>
-                        <div class="xs muted">${escapeHtml(primaryTxt)}</div>
+                        <div class="xs muted">${escapeHtml(splitTxt)}</div>
                       </div>
                       <button type="button" class="mini-icon-btn del" data-ex-remove="${exIdx}" title="Убрать">✕</button>
                     </div>
@@ -7036,7 +7098,7 @@
                   <div class="row-between" style="align-items:flex-start;">
                     <div style="min-width:0;flex:1;">
                       <div class="bold" style="font-size:15.5px;line-height:1.25;">${escapeHtml(exEntry.name || (cat ? cat.name : 'Упражнение'))}</div>
-                      <div class="xs muted">${escapeHtml(primaryTxt)}${isBW ? (' · свой вес ~' + formatNumber(curBW, 1) + ' кг') : ''}</div>
+                      <div class="xs muted">${escapeHtml(splitTxt)}${isBW ? (' · свой вес ~' + formatNumber(curBW, 1) + ' кг') : ''}</div>
                       ${(exEntry.repsLabel || exEntry.note || exEntry.planSummary) ? `
                         <div class="xs" style="color:var(--cyan);opacity:0.88;margin-top:2px;">
                           ${exEntry.repsLabel ? ('Цель: ' + escapeHtml(exEntry.repsLabel) + ' повт.') : ''}
@@ -7170,6 +7232,7 @@
               type: ex.type,
               primary: cat ? cat.primary.slice() : [],
               secondary: cat ? cat.secondary.slice() : [],
+              muscles: cat && cat.muscles ? Object.assign({}, cat.muscles) : undefined,
               sets: ex.type === 'cardio' ? [] : ex.sets.map(s => ({ weight: safeNum(s.weight, 0), reps: Math.round(safeNum(s.reps, 0)), done: Boolean(s.done) })),
               minutes: ex.type === 'cardio' ? Math.round(safeNum(ex.minutes, 0)) : 0,
               intensity: ex.type === 'cardio' ? Math.round(safeNum(ex.intensity, 3)) : 3,
@@ -7425,15 +7488,25 @@
           ${alts.map(alt => {
             const ex = alt.exercise;
             const last = getLastWorkoutSetsForExercise(ex.id);
-            const lastStr = last && ex.type !== 'cardio' && last.sets && last.sets.length
-              ? ('Прошлая: ' + last.sets.filter(s => s.weight > 0).slice(0, 3).map(s => formatNumber(s.weight, 1) + '×' + s.reps).join(', '))
-              : (last && ex.type === 'cardio' ? ('Прошлая: ' + last.minutes + ' мин') : 'Нет прошлых записей');
-            const secChips = ex.secondary.length
-              ? ex.secondary.map(m => {
-                  const mr = computed.muscles.readiness[m];
-                  return `<span class="pill xs pill-${getReadinessClass(mr)}">${escapeHtml(getMuscleShort(m))} ${mr}%</span>`;
-                }).join('')
-              : '<span class="pill xs pill-green">Изоляция (без вспомог.)</span>';
+            const isAltBW = isBodyweightExercise(ex.id);
+            let lastStr = 'Нет прошлых записей';
+            if (last && ex.type === 'cardio') {
+              lastStr = 'Прошлая: ' + last.minutes + ' мин';
+            } else if (last && Array.isArray(last.sets) && last.sets.length) {
+              const doneSets = last.sets.filter(s => s.done && s.reps > 0);
+              const pickSets = (doneSets.length ? doneSets : last.sets.filter(s => s.reps > 0)).slice(0, 3);
+              if (pickSets.length) {
+                lastStr = 'Прошлая: ' + pickSets.map(s => isAltBW
+                  ? ((s.weight > 0 ? '+' + formatNumber(s.weight, 1) : 'свой') + '×' + s.reps)
+                  : (formatNumber(s.weight, 1) + '×' + s.reps)).join(', ');
+              }
+            }
+            const loadPills = getExerciseMuscleSplit(ex)
+              .map(ms => `<span class="pill xs ${ms.isPrimary ? 'pill-green' : ''}">${escapeHtml(getMuscleShort(ms.id))} ${ms.pct}%</span>`)
+              .join('');
+            const freshText = ex.secondary.length
+              ? ('Готовность вспом.: ' + ex.secondary.map(m => getMuscleShort(m) + ' ' + (computed.muscles.readiness[m] ?? 100) + '%').join(' · '))
+              : 'Изоляция — вспомог. мышцы не устают';
 
             return `
               <div class="alt-card">
@@ -7442,9 +7515,10 @@
                     <div class="bold">${escapeHtml(ex.name)}</div>
                     <div class="xs faint" style="margin-top:2px;">${escapeHtml(lastStr)}</div>
                   </div>
-                  <span class="pill pill-${getReadinessClass(alt.avgSecReadiness)}">Вспом. ${alt.avgSecReadiness}%</span>
+                  <span class="pill pill-${getReadinessClass(alt.avgSecReadiness)}">Свеж. вспом. ${alt.avgSecReadiness}%</span>
                 </div>
-                <div class="row-wrap" style="gap:4px;">${secChips}</div>
+                <div class="row-wrap" style="gap:4px;">${loadPills}</div>
+                <div class="xs muted">${escapeHtml(freshText)}</div>
                 <button type="button" class="btn btn-primary btn-sm" data-pick-alt="${escapeHtml(ex.id)}">Выбрать замену</button>
               </div>
             `;
@@ -7705,24 +7779,28 @@
     }
 
     function getStrengthExercisesWithHistory() {
-      const ids = new Set();
+      const nameById = Object.create(null);
       state.workoutHistory.forEach(w => {
         w.exercises.forEach(ex => {
           if (ex.type !== 'cardio' && (ex.sets || []).some(s => s.done && getLoadWeightInfo(ex.exerciseId, s.weight, w.date).total > 0 && s.reps > 0)) {
-            ids.add(ex.exerciseId);
+            if (!nameById[ex.exerciseId]) {
+              const cat = getExercise(ex.exerciseId);
+              nameById[ex.exerciseId] = (cat && cat.name) || ex.name || ex.exerciseId;
+            }
           }
         });
       });
-      return Array.from(ids).map(id => {
-        const cat = getExercise(id);
-        return { id, name: cat ? cat.name : id };
-      });
+      return Object.keys(nameById).map(id => ({ id, name: nameById[id] }));
     }
 
     function renderHistory() {
       const container = document.getElementById('tab-history');
       if (!container) return;
       const c = computed;
+      const isLight = state.settings && state.settings.theme === 'light';
+      const chartCol = isLight
+        ? { cyan: '#0284C7', emerald: '#16A34A', amber: '#D97706', coral: '#E11D48' }
+        : { cyan: '#5CE1FF', emerald: '#34D399', amber: '#FBBF24', coral: '#FB7185' };
 
       const globalKeys = getDateRangeKeys(ui.historyDays);
       const globalLabels = globalKeys.map(k => formatDateRu(k));
@@ -7822,10 +7900,10 @@
             id: 'sleep',
             labels: globalLabels,
             yDecimals: 1,
-            refLine: { value: state.settings.sleepGoalHours, color: '#34D399', label: 'Цель ' + state.settings.sleepGoalHours + ' ч' },
+            refLine: { value: state.settings.sleepGoalHours, color: chartCol.emerald, label: 'Цель ' + state.settings.sleepGoalHours + ' ч' },
             series: [
-              { values: sleepVals, color: '#5CE1FF', area: true, showDots: true },
-              { values: sleepDebtSeries, color: '#FB7185', dashed: true, strokeWidth: 1.8 }
+              { values: sleepVals, color: chartCol.cyan, area: true, showDots: true },
+              { values: sleepDebtSeries, color: chartCol.coral, dashed: true, strokeWidth: 1.8 }
             ],
             emptyText: 'Добавь чекины сна на вкладке «Сегодня», чтобы увидеть график.'
           })}
@@ -7844,7 +7922,7 @@
             minY: 1,
             maxY: 5,
             yDecimals: 0,
-            series: [{ values: energyVals, color: '#34D399', area: true, showDots: true }],
+            series: [{ values: energyVals, color: chartCol.emerald, area: true, showDots: true }],
             emptyText: 'Нет оценок бодрости за выбранный период.'
           })}
         </div>
@@ -7862,8 +7940,8 @@
             labels: wLabels,
             yDecimals: 1,
             series: [
-              { values: wDots, color: '#5CE1FF', dotsOnly: true, dotRadius: 3.3 },
-              { values: wAvgLine, color: '#34D399', strokeWidth: 2.4 }
+              { values: wDots, color: chartCol.cyan, dotsOnly: true, dotRadius: 3.3 },
+              { values: wAvgLine, color: chartCol.emerald, strokeWidth: 2.4 }
             ],
             emptyText: 'Нет записей веса за выбранный период.'
           })}
@@ -7882,8 +7960,8 @@
           ${buildSVGBarChart({
             labels: globalLabels,
             values: proVals,
-            refLine: { value: proGoalRef, color: '#34D399', label: 'Цель ' + proGoalRef + ' г' },
-            colorFn: v => v >= proGoalRef ? '#34D399' : (v >= proGoalRef * 0.75 ? '#5CE1FF' : '#FBBF24'),
+            refLine: { value: proGoalRef, color: chartCol.emerald, label: 'Цель ' + proGoalRef + ' г' },
+            colorFn: v => v >= proGoalRef ? chartCol.emerald : (v >= proGoalRef * 0.75 ? chartCol.cyan : chartCol.amber),
             emptyText: 'Добавь записи белка, чтобы увидеть динамику.'
           })}
         </div>
@@ -7903,7 +7981,7 @@
               minY: 0,
               maxY: 100,
               yDecimals: 0,
-              series: [{ values: crSatLine, color: '#5CE1FF', area: true, strokeWidth: 2.3 }],
+              series: [{ values: crSatLine, color: chartCol.cyan, area: true, strokeWidth: 2.3 }],
               emptyText: 'Нет записей креатина за выбранный период.'
             })}
             <div class="row-between xs muted">
@@ -7925,8 +8003,8 @@
               labels: exPoints.map(p => p.label),
               yDecimals: 1,
               series: [
-                { values: exPoints.map(p => p.maxW), color: '#5CE1FF', showDots: true, strokeWidth: 2.2 },
-                { values: exPoints.map(p => p.max1RM), color: '#34D399', showDots: true, strokeWidth: 2.2, dashed: true }
+                { values: exPoints.map(p => p.maxW), color: chartCol.cyan, showDots: true, strokeWidth: 2.2 },
+                { values: exPoints.map(p => p.max1RM), color: chartCol.emerald, showDots: true, strokeWidth: 2.2, dashed: true }
               ],
               emptyText: 'Недостаточно данных.'
             })}
@@ -8015,7 +8093,7 @@
         <div class="glass card col">
           <h2 class="card-title">Журнал тренировок (${sortedWorkouts.length})</h2>
           ${sortedWorkouts.length ? `
-            <div class="log-list">
+            <div class="log-list" style="gap:8px;">
               ${sortedWorkouts.map(w => {
                 const exp = Boolean(ui.expandedHistoryIds[w.id]);
                 const setsDone = w.exercises.reduce((a, ex) => a + (ex.type === 'cardio' ? 0 : (ex.sets || []).filter(s => s.done).length), 0);
@@ -8167,7 +8245,7 @@
             <label class="field-label" for="set-name">Имя</label>
             <input id="set-name" class="input input-sm" type="text" value="${escapeHtml(p.name)}" maxlength="40">
           </div>
-          <div class="grid-3">
+          <div style="display:grid;grid-template-columns:1.28fr 0.82fr 0.9fr;gap:8px;">
             <div class="field">
               <label class="field-label" for="set-sex">Пол</label>
               <select id="set-sex" class="select input-sm">
