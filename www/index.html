@@ -993,8 +993,8 @@
     }
 
     /* Liquid Glass Picker & Confirm Sheet */
-    .picker-overlay {
-      z-index: 130;
+    .overlay.picker-overlay {
+      z-index: 170;
       background: var(--picker-overlay-bg);
     }
 
@@ -2069,6 +2069,16 @@
     }
     .theme-card.active .theme-check { display: grid; }
 
+    .sr-file-input {
+      position: fixed;
+      left: -9999px;
+      top: 0;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2129,6 +2139,11 @@
       <button id="onb-submit" type="button" class="btn btn-primary btn-block" style="min-height:48px;font-size:16px;">
         Начать работу
       </button>
+
+      <div class="col" style="gap:6px;align-items:center;">
+        <span class="xs muted">Уже пользовался «Зарядом» на другом телефоне?</span>
+        <button id="onb-import-btn" type="button" class="btn btn-block">Перенести данные из файла</button>
+      </div>
 
       <div class="disclaimer-note">
         Готовность, окна энергии, восстановление мышц и креатин — оценочная эвристическая модель, а не медицинский или лабораторный замер.
@@ -2239,8 +2254,8 @@
     </div>
   </div>
 
-  <!-- Hidden file input for JSON Import -->
-  <input id="import-file-input" type="file" accept="application/json,.json" class="hidden">
+  <!-- Hidden file input for JSON Import (no restrictive accept so Android/iOS pickers never gray out .json) -->
+  <input id="import-file-input" type="file" class="sr-file-input" aria-hidden="true" tabindex="-1">
 
   <script>
   (function () {
@@ -2349,7 +2364,9 @@
       'manualMuscleAdjustments',
       'bedtimeAck',
       'feelLogs',
-      'settings'
+      'settings',
+      'selectedTodayTemplateId',
+      'personalTemplatesV2'
     ];
 
     const MUSCLE_GROUPS = [
@@ -3356,9 +3373,270 @@
       BACKUP_KEYS.forEach(k => {
         out[k] = state[k];
       });
+      out.appFormat = 'zaryad-backup';
+      out.appVersion = APP_VERSION;
       out.exportedAt = new Date().toISOString();
-      out.appVersion = 1;
       return out;
+    }
+
+    function getCapacitorFilesystem() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getCapacitorShare() {
+      try {
+        return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share) || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function parseAndSummarizeBackup(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '').trim();
+      if (!clean) {
+        return { ok: false, error: 'Файл пустой.' };
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(clean);
+      } catch (_) {
+        return { ok: false, error: 'Выбранный файл не является резервной копией «Заряд».' };
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return { ok: false, error: 'Ожидается JSON-объект резервной копии «Заряд».' };
+      }
+      const presentKeys = BACKUP_KEYS.filter(k => Object.prototype.hasOwnProperty.call(parsed, k));
+      if (!presentKeys.length) {
+        return { ok: false, error: 'В файле не найдено ни одного знакомого раздела «Заряд».' };
+      }
+      const defaultIds = new Set(createDefaultExerciseCatalog().map(e => e.id));
+      const catArr = Array.isArray(parsed.exerciseCatalog) ? parsed.exerciseCatalog : [];
+      const customExCount = catArr.filter(e => e && typeof e.id === 'string' && !defaultIds.has(e.id)).length;
+      const themeId = parsed.settings && typeof parsed.settings === 'object' ? normalizeThemeId(parsed.settings.theme) : null;
+      const themeObj = themeId ? THEMES.find(t => t.id === themeId) : null;
+      const exportedRaw = typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '';
+      let exportedDate = '';
+      if (exportedRaw) {
+        const dt = new Date(exportedRaw);
+        if (Number.isFinite(dt.getTime())) exportedDate = formatDateRu(toDateKey(dt), true);
+      }
+      return {
+        ok: true,
+        parsed,
+        clean,
+        summary: {
+          profileName: parsed.profile && typeof parsed.profile.name === 'string' ? parsed.profile.name.trim() : '',
+          themeName: themeObj ? themeObj.name : '',
+          exportedAt: exportedDate,
+          appVersion: typeof parsed.appVersion === 'string' ? parsed.appVersion : '',
+          templatesCount: Array.isArray(parsed.workoutTemplates) ? parsed.workoutTemplates.length : 0,
+          workoutsCount: Array.isArray(parsed.workoutHistory) ? parsed.workoutHistory.length : 0,
+          sleepCount: Array.isArray(parsed.sleepLogs) ? parsed.sleepLogs.length : 0,
+          weightCount: Array.isArray(parsed.weightLogs) ? parsed.weightLogs.length : 0,
+          proteinCount: Array.isArray(parsed.proteinLogs) ? parsed.proteinLogs.length : 0,
+          creatineCount: Array.isArray(parsed.creatineLogs) ? parsed.creatineLogs.length : 0,
+          distancesCount: Array.isArray(parsed.distanceRecords) ? parsed.distanceRecords.length : 0,
+          customExCount,
+          presentCount: presentKeys.length,
+          isPartial: presentKeys.length < 4
+        }
+      };
+    }
+
+    async function exportBackupToFile() {
+      const json = JSON.stringify(buildExportObject(), null, 2);
+      const fileName = 'zaryad-backup-' + todayKey() + '.json';
+
+      const capFs = getCapacitorFilesystem();
+      const capShare = getCapacitorShare();
+      if (capFs && typeof capFs.writeFile === 'function') {
+        let cacheUri = null;
+        let savedDocPath = '';
+        try {
+          const wRes = await capFs.writeFile({
+            path: fileName,
+            data: json,
+            directory: 'CACHE',
+            encoding: 'utf8',
+            recursive: true
+          });
+          cacheUri = wRes && wRes.uri ? wRes.uri : null;
+          if (!cacheUri && typeof capFs.getUri === 'function') {
+            const uRes = await capFs.getUri({ path: fileName, directory: 'CACHE' });
+            cacheUri = uRes && uRes.uri ? uRes.uri : null;
+          }
+        } catch (e) {
+          console.warn('Capacitor CACHE writeFile failed:', e);
+        }
+
+        try {
+          await capFs.writeFile({
+            path: 'Zaryad/' + fileName,
+            data: json,
+            directory: 'DOCUMENTS',
+            encoding: 'utf8',
+            recursive: true
+          });
+          savedDocPath = 'Documents/Zaryad/' + fileName;
+        } catch (_) {}
+
+        if (capShare && typeof capShare.share === 'function' && cacheUri) {
+          try {
+            await capShare.share({
+              title: 'Резервная копия «Заряд»',
+              files: [cacheUri],
+              dialogTitle: 'Сохранить или отправить файл'
+            });
+            toast('Файл готов к переносу!', 'ok');
+            return { ok: true, method: 'capacitor_share', fileName, savedDocPath };
+          } catch (e) {
+            const msg = String((e && (e.message || e.name)) || '');
+            if (/cancel|abort/i.test(msg)) {
+              toast(savedDocPath ? ('Файл сохранён: ' + savedDocPath) : 'Отправка отменена');
+              return { ok: Boolean(savedDocPath), method: 'native_cancel', fileName, savedDocPath };
+            }
+            console.warn('Capacitor Share failed:', e);
+          }
+        }
+
+        if (savedDocPath) {
+          toast('Файл сохранён: ' + savedDocPath, 'ok');
+          return { ok: true, method: 'capacitor_documents', fileName, savedDocPath };
+        }
+        toast('Не удалось сохранить файл — попробуй «Копировать JSON»', 'err');
+        return { ok: false, method: 'capacitor_failed', fileName };
+      }
+
+      // iPhone PWA / mobile Safari Web Share API with File
+      try {
+        if (typeof File === 'function' && typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+          const file = new File([json], fileName, { type: 'application/json' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Резервная копия «Заряд»',
+              files: [file]
+            });
+            toast('Файл готов к переносу!', 'ok');
+            return { ok: true, method: 'web_share', fileName };
+          }
+        }
+      } catch (e) {
+        const msg = String((e && (e.name || e.message)) || '');
+        if (/abort|cancel/i.test(msg)) {
+          toast('Отправка отменена');
+          return { ok: false, method: 'web_share_cancel', fileName };
+        }
+      }
+
+      // Desktop browser fallback
+      try {
+        const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          try { a.remove(); } catch (_) {}
+          try { URL.revokeObjectURL(url); } catch (_) {}
+        }, 2000);
+        toast('Файл сохранён: ' + fileName, 'ok');
+        return { ok: true, method: 'download', fileName };
+      } catch (_) {
+        toast('Не удалось скачать файл — используй «Копировать JSON»', 'err');
+        return { ok: false, method: 'download_failed', fileName };
+      }
+    }
+
+    function triggerBackupFilePick() {
+      const fi = document.getElementById('import-file-input');
+      if (!fi) return;
+      fi.value = '';
+      fi.click();
+    }
+
+    function readBackupFileText(file) {
+      if (file && typeof file.text === 'function') {
+        return file.text();
+      }
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ''));
+        reader.onerror = () => reject(new Error('read_failed'));
+        reader.readAsText(file, 'utf-8');
+      });
+    }
+
+    async function handleBackupFileSelected(file) {
+      if (!file) return;
+      if (Number(file.size) > 15 * 1024 * 1024) {
+        toast('Файл слишком большой (максимум 15 МБ)', 'err');
+        return;
+      }
+      let text = '';
+      try {
+        text = await readBackupFileText(file);
+      } catch (_) {
+        toast('Не удалось прочитать файл', 'err');
+        return;
+      }
+      const check = parseAndSummarizeBackup(text);
+      if (!check.ok) {
+        toast(check.error, 'err');
+        return;
+      }
+      const sm = check.summary;
+      const lines = [];
+      if (sm.profileName) lines.push(['Профиль', sm.profileName]);
+      if (sm.themeName) lines.push(['Тема', sm.themeName]);
+      if (sm.exportedAt) lines.push(['Дата копии', sm.exportedAt]);
+      if (sm.templatesCount) lines.push(['Шаблоны', String(sm.templatesCount)]);
+      if (sm.workoutsCount) lines.push(['Тренировки', String(sm.workoutsCount)]);
+      if (sm.sleepCount) lines.push(['Записи сна', String(sm.sleepCount)]);
+      if (sm.weightCount) lines.push(['Замеры веса', String(sm.weightCount)]);
+      if (sm.proteinCount) lines.push(['Белок', String(sm.proteinCount)]);
+      if (sm.creatineCount) lines.push(['Креатин', String(sm.creatineCount)]);
+      if (sm.distancesCount) lines.push(['Дистанции', String(sm.distancesCount)]);
+      if (sm.customExCount) lines.push(['Свои упражнения', String(sm.customExCount)]);
+
+      openPickerOverlay('Перенести данные из файла?', `
+        <div class="col" style="gap:12px;">
+          <div class="small muted">
+            Файл: <strong style="color:var(--text);word-break:break-word;">${escapeHtml(file.name || 'zaryad-backup.json')}</strong>
+          </div>
+          ${lines.length ? `
+            <div class="col" style="gap:5px;padding:11px 13px;border-radius:15px;background:var(--surface-subtle);border:1px solid var(--line-hairline);">
+              ${lines.map(([k, v]) => `
+                <div class="row-between small">
+                  <span class="muted">${escapeHtml(k)}</span>
+                  <span class="semi num">${escapeHtml(v)}</span>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+          <div class="xs muted" style="line-height:1.4;">
+            ${sm.isPartial
+              ? 'Частичная копия: будут обновлены только разделы из файла, остальные данные сохранятся.'
+              : 'Все настройки, тема, профиль, шаблоны и история будут перенесены на этот телефон.'}
+          </div>
+          <button id="imp-confirm-btn" type="button" class="btn btn-primary btn-block">Перенести всё</button>
+          <button id="imp-cancel-btn" type="button" class="btn btn-ghost btn-sm btn-block">Отмена</button>
+        </div>
+      `, {
+        center: true,
+        onMount: (bodyEl) => {
+          bodyEl.querySelector('#imp-confirm-btn').addEventListener('click', () => {
+            closePickerOverlay();
+            importFromJsonText(check.clean);
+          });
+          bodyEl.querySelector('#imp-cancel-btn').addEventListener('click', closePickerOverlay);
+        }
+      });
     }
 
     // ---- Core Deterministic Calculation Engine ----
@@ -8239,6 +8517,21 @@
           </div>
         </div>
 
+        <div class="settings-group" id="set-transfer-group">
+          <div class="settings-group-title">Перенос на другой телефон</div>
+          <div class="xs muted">Сохраняет всё в один файл .json: настройки, тему, профиль, шаблоны, тренировки, сон, вес, белок и креатин. Отправь файл на другой телефон (Telegram, Файлы, Диск) и выбери его там.</div>
+          <button id="export-file-btn" type="button" class="btn btn-primary btn-block">Сохранить / отправить файл</button>
+          <button id="import-file-btn" type="button" class="btn btn-block">Загрузить из файла</button>
+          <div class="grid-2">
+            <button id="export-copy-btn" type="button" class="btn btn-sm">Копировать JSON</button>
+            <button id="import-paste-toggle" type="button" class="btn btn-sm">Вставить JSON</button>
+          </div>
+          <div id="import-paste-box" class="col hidden">
+            <textarea id="import-json-text" class="textarea" placeholder='{"profile": ...}'></textarea>
+            <button id="import-paste-apply" type="button" class="btn btn-emerald btn-sm">Применить JSON</button>
+          </div>
+        </div>
+
         <div class="settings-group">
           <div class="settings-group-title">Профиль</div>
           <div class="field">
@@ -8498,23 +8791,6 @@
         <button id="set-save-btn" type="button" class="btn btn-primary btn-block">Сохранить настройки</button>
 
         <div class="settings-group">
-          <div class="settings-group-title">Резервная копия (JSON)</div>
-          <div class="xs muted">Содержит все разделы: профиль, сон, вес, белок, пресеты, креатин, каталог, шаблоны, историю тренировок, дистанции, ручные правки, самочувствие и настройки. Также можно перенести данные с Android на iPhone и обратно.</div>
-          <div class="grid-2">
-            <button id="export-file-btn" type="button" class="btn btn-sm">Экспорт JSON</button>
-            <button id="export-copy-btn" type="button" class="btn btn-sm">Копировать JSON</button>
-          </div>
-          <div class="grid-2">
-            <button id="import-file-btn" type="button" class="btn btn-sm">Импорт файла</button>
-            <button id="import-paste-toggle" type="button" class="btn btn-sm">Вставить JSON</button>
-          </div>
-          <div id="import-paste-box" class="col hidden">
-            <textarea id="import-json-text" class="textarea" placeholder='{"profile": ...}'></textarea>
-            <button id="import-paste-apply" type="button" class="btn btn-emerald btn-sm">Применить JSON</button>
-          </div>
-        </div>
-
-        <div class="settings-group">
           <div class="row-between">
             <div class="settings-group-title">О приложении и обновления</div>
             <span id="set-upd-status" class="pill xs ${ui.latestUpdate ? 'pill-amber' : 'pill-cyan'}">${ui.latestUpdate ? 'Есть v' + escapeHtml(ui.latestUpdate.version) : 'v' + escapeHtml(APP_VERSION)}</span>
@@ -8642,20 +8918,7 @@
           });
 
           bodyEl.querySelector('#export-file-btn').addEventListener('click', () => {
-            try {
-              const json = JSON.stringify(buildExportObject(), null, 2);
-              const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = 'zaryad-backup-' + todayKey() + '.json';
-              document.body.appendChild(a);
-              a.click();
-              setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 300);
-              toast('Файл резервной копии сформирован', 'ok');
-            } catch (e) {
-              toast('Не удалось скачать файл — используй «Копировать JSON»', 'err');
-            }
+            exportBackupToFile();
           });
 
           bodyEl.querySelector('#export-copy-btn').addEventListener('click', async () => {
@@ -8673,9 +8936,7 @@
           });
 
           bodyEl.querySelector('#import-file-btn').addEventListener('click', () => {
-            const fi = document.getElementById('import-file-input');
-            fi.value = '';
-            fi.click();
+            triggerBackupFilePick();
           });
 
           bodyEl.querySelector('#import-paste-toggle').addEventListener('click', () => {
@@ -8746,26 +9007,12 @@
     }
 
     function importFromJsonText(text) {
-      if (!text || !text.trim()) {
-        toast('Пустой JSON', 'err');
+      const check = parseAndSummarizeBackup(text);
+      if (!check.ok) {
+        toast(check.error, 'err');
         return false;
       }
-      let parsed;
-      try {
-        parsed = JSON.parse(text);
-      } catch (e) {
-        toast('Ошибка синтаксиса JSON', 'err');
-        return false;
-      }
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        toast('Ожидается JSON-объект резервной копии', 'err');
-        return false;
-      }
-      const hasKnown = BACKUP_KEYS.some(k => Object.prototype.hasOwnProperty.call(parsed, k));
-      if (!hasKnown) {
-        toast('Не найдено ни одного знакомого ключа бэкапа', 'err');
-        return false;
-      }
+      const parsed = check.parsed;
       const normalized = normalizeState(parsed);
       // Preserve completed profile flag for partial backups if user already completed onboarding
       if (!Object.prototype.hasOwnProperty.call(parsed, 'profile') && state.profile.completed) {
@@ -8777,14 +9024,24 @@
           normalized[k] = state[k];
         }
       });
+      // Prevent next-launch migration from overwriting imported templates
+      if (Object.prototype.hasOwnProperty.call(parsed, 'workoutTemplates')) {
+        normalized.personalTemplatesV2 = true;
+      }
+      // Upgrade built-in exercise splits cleanly without touching custom exercises
+      ensureNewCatalogExercisesAdded(normalized);
+
       state = normalized;
       applyTheme(state.settings.theme);
+      syncClockAndDates({ refreshUI: false });
       pauseRestTimer();
       ui.restRemaining = state.settings.restTimerSeconds;
+      closePickerOverlay();
       closeModal();
       refresh({ save: true, all: true });
       showOnboardingIfNeeded();
-      toast('Данные успешно импортированы', 'ok');
+      syncSleepNotifications({ requestPermission: false });
+      toast('Все настройки и данные перенесены!', 'ok');
       return true;
     }
 
@@ -8840,6 +9097,11 @@
         showOnboardingIfNeeded();
         toast('Добро пожаловать в «Заряд»!', 'ok');
       });
+
+      const onbImportBtn = document.getElementById('onb-import-btn');
+      if (onbImportBtn) {
+        onbImportBtn.addEventListener('click', () => triggerBackupFilePick());
+      }
     }
 
     function bindGlobalEvents() {
@@ -8868,10 +9130,8 @@
       document.getElementById('import-file-input').addEventListener('change', e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => importFromJsonText(String(reader.result || ''));
-        reader.onerror = () => toast('Не удалось прочитать файл', 'err');
-        reader.readAsText(file, 'utf-8');
+        handleBackupFileSelected(file);
+        e.target.value = '';
       });
 
       // Keep dates & rest timer synced to phone clock across midnight, screen lock, and resume from background
